@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import sql from '@/lib/db';
-import { CalendarDays, MapPin, Clock, ChevronRight, Home, BookOpen, MessageSquare, ArrowRight, ExternalLink } from 'lucide-react';
+import { CalendarDays, MapPin, Clock, ChevronRight, Home, BookOpen, MessageSquare, ArrowRight } from 'lucide-react';
 import pelatihanBackup from '@/data/pelatihan-backup.json';
 
 export const revalidate = 60;
@@ -105,7 +105,6 @@ export default async function PelatihanPage() {
               return (
                 <div key={j.id} className="bg-white dark:bg-[#1E293B] rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
                   <div>
-                    {/* Cover image or Rich Vocational Thematic Banner */}
                     {j.cover_image ? (
                       <div className="relative h-48 w-full bg-slate-900 overflow-hidden">
                         <img
@@ -120,7 +119,6 @@ export default async function PelatihanPage() {
                         </div>
                       </div>
                     ) : (
-                      /* Vocational Gradient Banner if no cover */
                       <div className={`relative h-44 w-full p-5 flex flex-col justify-between overflow-hidden text-white shadow-inner ${
                         (j.title || '').toLowerCase().includes('las') || (j.title || '').toLowerCase().includes('welding')
                           ? 'bg-gradient-to-br from-amber-700 via-orange-800 to-slate-900'
@@ -157,7 +155,6 @@ export default async function PelatihanPage() {
                       </div>
                     )}
 
-                    {/* Body */}
                     <div className="p-5">
                       <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800 inline-block mb-2.5">
                         Kemnaker Skillhub Banten
@@ -184,14 +181,12 @@ export default async function PelatihanPage() {
 
                   <div className="p-5 pt-0 mt-auto">
                     {j.is_active ? (
-                      <a
-                        href={j.source_url || "https://skillhub.kemnaker.go.id/pelatihan?filters=locations:3165c146-2174-4ab7-91e9-948fc4ef97ea%23BANTEN%2Bprovince%7C"}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Link
+                        href={`/pelatihan/${j.id}`}
                         className="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-colors shadow-sm"
                       >
-                        Daftar di Skillhub Kemnaker <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                        Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
                     ) : (
                       <span className="w-full inline-flex items-center justify-center bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 font-semibold px-4 py-2.5 rounded-xl text-xs cursor-not-allowed">
                         Tidak Aktif
@@ -205,11 +200,10 @@ export default async function PelatihanPage() {
         )}
       </div>
 
-      {/* ── Bottom CTAs ── */}
+      {/* Bottom CTAs */}
       <section className="bg-white dark:bg-[#111827] border-t border-gray-100 dark:border-gray-800 py-14">
         <div className="container mx-auto px-4 xl:px-12">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* CTA 1: LPK */}
             <div className="bg-[#0A192F] rounded-2xl p-8 text-white">
               <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-5">
                 <BookOpen className="w-6 h-6 text-[#FBBF24]" />
@@ -222,7 +216,6 @@ export default async function PelatihanPage() {
                 Hubungi Bidang Pelatihan
               </Link>
             </div>
-            {/* CTA 2: Bantuan */}
             <div className="bg-[#F8FAFC] dark:bg-[#1E293B] rounded-2xl p-8 border border-gray-200 dark:border-gray-700">
               <div className="w-12 h-12 bg-[#EFF6FF] dark:bg-[#1E3A8A]/20 rounded-xl flex items-center justify-center mb-5">
                 <MessageSquare className="w-6 h-6 text-[#1E3A8A] dark:text-[#93C5FD]" />

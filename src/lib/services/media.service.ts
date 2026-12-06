@@ -1,7 +1,4 @@
-/**
- * Media Library Service — file metadata management.
- * Files are stored on disk at /public/uploads/.
- */
+// Media library metadata service (files stored in /public/uploads/)
 
 import sql from '@/lib/db';
 

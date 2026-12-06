@@ -2,12 +2,7 @@ import { NextResponse } from 'next/server';
 import { searchNews } from '@/lib/services/news.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/news/search?q=keyword
- * 
- * Search news by title with pagination.
- * Query params: q (required), page, perPage
- */
+// GET /api/news/search?q=keyword
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);

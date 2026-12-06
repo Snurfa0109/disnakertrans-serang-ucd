@@ -31,7 +31,7 @@ export default function Footer() {
     const [contact, setContact] = useState<ContactInfo>(DEFAULTS);
 
     useEffect(() => {
-        // Fetch real-time visitor stats directly from DB (no cache)
+        // Fetch live visitor stats
         fetch("/api/visitors", { cache: "no-store" })
             .then((res) => res.json())
             .then((data) => {
@@ -41,7 +41,7 @@ export default function Footer() {
             })
             .catch(() => {});
 
-        // Listen for live visitor count updates from VisitorTracker
+        // Listen for visitor count updates
         const handleLiveUpdate = (e: any) => {
             if (e.detail && typeof e.detail.total === 'number') {
                 setStats({ total: e.detail.total, today: e.detail.today });
@@ -49,7 +49,7 @@ export default function Footer() {
         };
         window.addEventListener('visitor-stats-updated', handleLiveUpdate);
 
-        // Fetch contact info from CMS
+        // Fetch CMS contact info
         const applyContent = (items: { key: string; value: string }[]) => {
             const map: Record<string, string> = {};
             items.forEach((item) => { map[item.key] = item.value; });
@@ -83,11 +83,10 @@ export default function Footer() {
 
     return (
         <footer className="bg-[#071B3A] text-white mt-auto border-t border-white/[0.08]">
-            {/* Main Footer Content */}
             <div className="container mx-auto px-4 xl:px-12 pt-14 pb-12">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
 
-                    {/* Column 1: Brand + Social + Compact Visitor Stats */}
+                    {/* Brand & visitor stats */}
                     <div className="space-y-4">
                         <div className="flex items-center gap-3">
                             <div className="w-12 h-12 shrink-0">
@@ -109,7 +108,6 @@ export default function Footer() {
                             Melayani dengan profesional, inklusif, dan berintegritas untuk kemajuan tenaga kerja Kabupaten Serang.
                         </p>
 
-                        {/* Social Icons */}
                         <div className="flex items-center gap-2">
                             <a href={contact.facebook} target="_blank" rel="noopener noreferrer"
                                 className="w-8 h-8 rounded-lg bg-white/[0.07] text-white/60 flex items-center justify-center hover:bg-[#FBBF24]/15 hover:text-[#FBBF24] transition-all" aria-label="Facebook">
@@ -139,13 +137,12 @@ export default function Footer() {
                             </a>
                         </div>
 
-                        {/* Visitor Statistics Card (Live MySQL) */}
+                        {/* Visitor stats */}
                         <div className="pt-2 border-t border-white/[0.08] mt-3">
                             <h4 className="text-[10px] font-bold mb-2 text-[#FBBF24]/75 tracking-[0.15em] uppercase">
                                 Statistik Pengunjung
                             </h4>
                             <div className="bg-white/[0.04] rounded-xl border border-white/[0.08] p-3 flex items-center gap-3">
-                                {/* Total Kunjungan */}
                                 <div className="flex-1 flex items-center gap-2.5 min-w-0">
                                     <div className="w-7 h-7 rounded-lg bg-[#FBBF24]/10 flex items-center justify-center shrink-0">
                                         <Users className="w-3.5 h-3.5 text-[#FBBF24]" />
@@ -160,7 +157,6 @@ export default function Footer() {
 
                                 <div className="w-px h-7 bg-white/[0.08] shrink-0" />
 
-                                {/* Kunjungan Hari Ini */}
                                 <div className="flex-1 flex items-center gap-2.5 min-w-0">
                                     <div className="w-7 h-7 rounded-lg bg-white/[0.06] flex items-center justify-center shrink-0">
                                         <Eye className="w-3.5 h-3.5 text-white/50" />
@@ -176,7 +172,7 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    {/* Column 2: Portal Resmi Terkait (List Tautan Rapi) */}
+                    {/* Related portals */}
                     <div>
                         <h4 className="text-[10px] font-bold mb-5 text-[#FBBF24]/75 tracking-[0.2em] uppercase">
                             Portal Resmi Terkait
@@ -211,7 +207,7 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Column 3: Hubungi Kami */}
+                    {/* Contact info */}
                     <div>
                         <h4 className="text-[10px] font-bold mb-5 text-[#FBBF24]/75 tracking-[0.2em] uppercase">
                             Hubungi Kami
@@ -240,7 +236,7 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Column 4: Lokasi Kantor */}
+                    {/* Office map */}
                     <div>
                         <h4 className="text-[10px] font-bold mb-5 text-[#FBBF24]/75 tracking-[0.2em] uppercase">
                             Lokasi Kantor
@@ -272,7 +268,7 @@ export default function Footer() {
                 </div>
             </div>
 
-            {/* Copyright & Accessibility Bar */}
+            {/* Copyright bar */}
             <div className="border-t border-white/[0.06] bg-[#051329]">
                 <div className="container mx-auto px-4 xl:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <p className="text-[11px] text-white/35">

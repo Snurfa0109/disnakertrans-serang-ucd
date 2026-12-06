@@ -32,23 +32,19 @@ export default function OfflinePage() {
 
   return (
     <div className="min-h-screen bg-[#0A192F] flex flex-col items-center justify-center px-4 text-white">
-      {/* Background animation */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-[#FBBF24]/5 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '1s' }} />
       </div>
 
       <div className="relative z-10 text-center max-w-md w-full">
-        {/* Signal bars animation */}
         <div className="flex justify-center mb-8">
           <div className="relative w-24 h-24 bg-white/5 rounded-3xl flex items-center justify-center ring-1 ring-white/10">
             <WifiOff className="w-12 h-12 text-[#FBBF24]" />
-            {/* Pulse rings */}
             <div className="absolute inset-0 rounded-3xl border border-[#FBBF24]/20 animate-ping" />
           </div>
         </div>
 
-        {/* Status badge */}
         <div className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold mb-6 ${
           isOnline ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'
         }`}>
@@ -56,7 +52,6 @@ export default function OfflinePage() {
           {isOnline ? 'Koneksi Tersedia' : 'Tidak Ada Koneksi Internet'}
         </div>
 
-        {/* Message */}
         <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-3">
           {isOnline ? 'Koneksi Pulih!' : 'Anda Sedang Offline'}
         </h1>
@@ -66,7 +61,6 @@ export default function OfflinePage() {
             : 'Situs web tidak dapat dijangkau karena koneksi internet terputus atau sinyal lemah. Periksa jaringan WiFi atau data seluler Anda.'}
         </p>
 
-        {/* Tips */}
         {!isOnline && (
           <div className="bg-white/5 border border-white/10 rounded-2xl p-6 mb-8 text-left">
             <p className="text-[10px] font-bold text-[#FBBF24] uppercase tracking-wider mb-4 flex items-center gap-2">
@@ -89,7 +83,6 @@ export default function OfflinePage() {
           </div>
         )}
 
-        {/* Actions */}
         <div className="flex flex-col gap-3">
           <button
             onClick={handleRetry}
@@ -109,7 +102,6 @@ export default function OfflinePage() {
           )}
         </div>
 
-        {/* Footer */}
         <p className="text-white/30 text-xs mt-10">
           Disnakertrans Kabupaten Serang &mdash; Portal Layanan Digital
         </p>

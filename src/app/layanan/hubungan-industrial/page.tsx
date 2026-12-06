@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Scale, MessageSquareWarning, Users, Shield, Handshake, FileText, ArrowRight, Phone, Mail } from "lucide-react";
+import { MessageSquareWarning, Users, Handshake, FileText, ArrowRight, Phone, Mail } from "lucide-react";
 
 export const metadata = {
     title: "Hubungan Industrial | Disnakertrans Serang",
@@ -116,7 +116,7 @@ export default function HubunganIndustrialPage() {
                             </ul>
                         </div>
 
-                        {/* Contact Info */}
+                        {/* Contact card */}
                         <div className="bg-[#0A192F] rounded-2xl p-8 text-white">
                             <h3 className="text-xl font-bold mb-6">Kontak Bidang HI & Jamsostek</h3>
                             <div className="space-y-5">

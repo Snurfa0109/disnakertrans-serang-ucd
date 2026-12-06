@@ -14,13 +14,11 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   const item = await deleteMedia(parseInt(id));
   if (!item) return NextResponse.json(errorResponse('Media tidak ditemukan'), { status: 404 });
 
-  // Delete the physical file
+  // Remove physical file if present
   try {
     const filePath = path.join(process.cwd(), 'public', 'uploads', item.filename);
     await unlink(filePath);
-  } catch {
-    // Ignore if file already gone
-  }
+  } catch {}
 
   logAction({
     actorId: session.user.id, actorName: session.user.name, actorRole: session.user.role,

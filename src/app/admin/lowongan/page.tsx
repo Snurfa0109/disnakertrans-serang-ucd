@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Plus, Trash2, Pencil, X, Save, Search, Check, AlertCircle,
-  Briefcase, Building2, MapPin, GraduationCap, Calendar, ExternalLink,
+  Briefcase, Building2, MapPin, Calendar, ExternalLink,
   ToggleLeft, ToggleRight, RefreshCw, ChevronLeft, ChevronRight,
 } from "lucide-react";
 

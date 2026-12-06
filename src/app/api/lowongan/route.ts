@@ -1,14 +1,11 @@
 import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
-import { successResponse, errorResponse } from '@/lib/utils';
+import { successResponse } from '@/lib/utils';
 import lowonganBackup from '@/data/lowongan-backup.json';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * GET /api/lowongan
- * Returns all active job vacancies scraped from Karir Serang
- */
+// GET /api/lowongan - active job vacancies
 export async function GET() {
   let rows: any[] = [];
   try {

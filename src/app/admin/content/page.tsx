@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Layout, Save, Check, AlertCircle, Globe, Phone, Mail, MapPin, Clock, Link2, ExternalLink, ChevronDown } from "lucide-react";
+import { Layout, Save, Check, AlertCircle, Globe, Phone, Link2, ExternalLink, ChevronDown } from "lucide-react";
 
 interface ContentItem { id: number; key: string; label: string; value: string; type: string; section: string; }
 

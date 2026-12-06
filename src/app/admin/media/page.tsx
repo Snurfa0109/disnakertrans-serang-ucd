@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { Image as ImageIcon, Upload, Trash2, Search, X, Check, AlertCircle, FileText, Copy, Eye, Plus } from "lucide-react";
+import { Image as ImageIcon, Upload, Trash2, Search, X, Check, AlertCircle, FileText, Copy, Eye } from "lucide-react";
 
 const CATEGORIES = ["Umum", "Berita", "Sambutan", "Dokumen", "Infografis", "Kegiatan"] as const;
-const FILE_TYPES = ["Semua", "image", "pdf", "document"] as const;
 
 interface MediaItem {
   id: number; filename: string; original_name: string;

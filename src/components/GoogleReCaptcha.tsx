@@ -7,10 +7,10 @@ interface GoogleReCaptchaProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
   theme?: "light" | "dark";
-  resetSignal?: number; // Increment this to reset the widget
+  resetSignal?: number;
 }
 
-// Google official test key (safe for localhost and testing)
+// Google official test key
 const DEFAULT_SITE_KEY = "6LeIxacZAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe";
 
 declare global {
@@ -44,9 +44,7 @@ export default function GoogleReCaptcha({
               if (onExpire) onExpire();
             },
           });
-        } catch (e) {
-          // Already rendered or in progress
-        }
+        } catch {}
       }
     }
   };
@@ -59,14 +57,12 @@ export default function GoogleReCaptcha({
     }
   }, []);
 
-  // Reset if requested by parent form
+  // Reset widget on parent signal
   useEffect(() => {
     if (resetSignal !== undefined && resetSignal > 0 && widgetIdRef.current !== null) {
       try {
         window.grecaptcha.reset(widgetIdRef.current);
-      } catch (e) {
-        // ignore
-      }
+      } catch {}
     }
   }, [resetSignal]);
 

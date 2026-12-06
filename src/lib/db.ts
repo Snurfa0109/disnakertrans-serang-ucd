@@ -1,9 +1,4 @@
-/**
- * Database — MySQL connection via mysql2
- *
- * Exports a singleton `sql` tagged-template client.
- * Also exports `initDb()` to create tables + seed data on first run.
- */
+// Database MySQL connection & schema init (mysql2)
 
 import mysql from 'mysql2/promise';
 import bcrypt from 'bcryptjs';
@@ -12,7 +7,7 @@ import lowonganBackup from '@/data/lowongan-backup.json';
 import pelatihanBackup from '@/data/pelatihan-backup.json';
 import eventsBackup from '@/data/events-backup.json';
 
-// ─── CONNECTION POOL ──────────────────────────────────────────────
+// Connection pool singleton
 const globalForDb = globalThis as unknown as {
   connPool: mysql.Pool | undefined;
 };
@@ -38,21 +33,16 @@ const pool =
 
 if (process.env.NODE_ENV !== 'production') globalForDb.connPool = pool;
 
-/**
- * Tagged-template SQL helper — mimics postgres.js API.
- *
- * Usage:  const rows = await sql`SELECT * FROM news`
- *         const rows = await sql`SELECT * FROM news WHERE id = ${id}`
- */
+// Tagged-template SQL helper (postgres.js-compatible wrapper)
 async function sql(strings: TemplateStringsArray, ...values: any[]): Promise<any[]> {
-  // Build query string: replace ${} with ? placeholders
+  // Build query with ? placeholders
   let query = '';
   const params: any[] = [];
   strings.forEach((str, i) => {
     query += str;
     if (i < values.length) {
       const val = values[i];
-      // Handle raw SQL fragments
+      // Raw SQL fragment
       if (val && typeof val === 'object' && val.__raw) {
         query += val.__raw;
       } else {
@@ -62,16 +52,16 @@ async function sql(strings: TemplateStringsArray, ...values: any[]): Promise<any
     }
   });
 
-  // Strip Postgres RETURNING clause if present for MySQL compatibility
+  // Strip Postgres RETURNING clause for MySQL
   query = query.replace(/\s+RETURNING\s+[\w\s,*]+/i, '');
 
   const [result] = await pool.execute(query, params);
 
-  // For SELECT → return rows array; for INSERT/UPDATE/DELETE → return result with affectedRows etc.
+  // Return rows for SELECT
   if (Array.isArray(result)) {
     return result as any[];
   }
-  // Wrap result object as array-like so it's iterable and supports both result.insertId and result[0].id
+  // Wrap mutation result as array-like for insertId/count compatibility
   const insertId = (result as any)?.insertId || 0;
   const count = Number((result as any)?.affectedRows ?? 0);
   const wrapper: any = [{ id: insertId, insertId, count }];
@@ -113,10 +103,10 @@ const sqlTag: SqlTag = Object.assign(sql, {
 
 export default sqlTag;
 
-// â”€â”€â”€ INIT (run once at startup via instrumentation.ts) â”€â”€â”€â”€â”€â”€â”€â”€
+// Init DB tables and seed data at startup
 export async function initDb(): Promise<void> {
 
-  // â”€â”€ NEWS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // News table
   await sql`
     CREATE TABLE IF NOT EXISTS news (
       id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -136,7 +126,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // ── AUTO-RESTORE NEWS FROM BACKUP (mencegah berita hilang saat DB kosong/reset di Vercel) ──
+  // Auto-restore news from backup if empty
   try {
     const newsCount = await sql`SELECT COUNT(*) AS c FROM news`;
     if (Number(newsCount[0]?.c || 0) < 5) {
@@ -155,7 +145,7 @@ export async function initDb(): Promise<void> {
     console.warn('[DB] Auto-restore news warning:', err);
   }
 
-  // â”€â”€ PENGADUAN TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Pengaduan table
   await sql`
     CREATE TABLE IF NOT EXISTS pengaduan (
       id              INT AUTO_INCREMENT PRIMARY KEY,
@@ -194,7 +184,7 @@ export async function initDb(): Promise<void> {
   try { await sql`ALTER TABLE pengaduan ADD COLUMN disposisi_bidang VARCHAR(100) DEFAULT ''`; } catch {}
   try { await sql`ALTER TABLE pengaduan ADD COLUMN disposisi_at DATETIME DEFAULT NULL`; } catch {}
 
-  // ── JADWAL PELATIHAN TABLE ───────────────────────────────────
+  // Jadwal pelatihan table
   await sql`
     CREATE TABLE IF NOT EXISTS jadwal_pelatihan (
       id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -219,7 +209,7 @@ export async function initDb(): Promise<void> {
     await sql`ALTER TABLE jadwal_pelatihan ADD COLUMN source_url TEXT`;
   } catch {}
 
-  // ── LOWONGAN KERJA TABLE ──────────────────────────────────────
+  // Lowongan kerja table
   await sql`
     CREATE TABLE IF NOT EXISTS lowongan (
       id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -246,7 +236,7 @@ export async function initDb(): Promise<void> {
     await sql`ALTER TABLE lowongan ADD COLUMN salary TEXT`;
   } catch {}
 
-  // ── DOKUMEN PUBLIK TABLE ──────────────────────────────────────
+  // Dokumen publik table
   await sql`
     CREATE TABLE IF NOT EXISTS dokumen_publik (
       id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -263,7 +253,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // ── EVENTS TABLE ──────────────────────────────────────────────
+  // Events table
   await sql`
     CREATE TABLE IF NOT EXISTS events (
       id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -280,7 +270,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // ── AUTO-SEED CAREER DATA (Lowongan, Pelatihan, Events ke DB di Vercel jika kosong) ──
+  // Auto-seed career data if empty
   try {
     const lowCount = await sql`SELECT COUNT(*) AS c FROM lowongan`;
     if (Number(lowCount[0]?.c || 0) < 5) {
@@ -341,7 +331,7 @@ export async function initDb(): Promise<void> {
     `;
   }
 
-  // â”€â”€ VISITORS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Visitors table
   await sql`
     CREATE TABLE IF NOT EXISTS visitors (
       id    INT AUTO_INCREMENT PRIMARY KEY,
@@ -350,7 +340,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ VISITOR LOGS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Visitor logs table
   await sql`
     CREATE TABLE IF NOT EXISTS visitor_logs (
       id               INT AUTO_INCREMENT PRIMARY KEY,
@@ -367,7 +357,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ ADMIN USERS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Admin users table
   await sql`
     CREATE TABLE IF NOT EXISTS admin_users (
       id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -382,7 +372,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ ADMIN SESSIONS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Admin sessions table
   await sql`
     CREATE TABLE IF NOT EXISTS admin_sessions (
       id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -394,7 +384,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ AUDIT LOGS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Audit logs table
   await sql`
     CREATE TABLE IF NOT EXISTS audit_logs (
       id                 INT AUTO_INCREMENT PRIMARY KEY,
@@ -410,7 +400,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ FAQS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // FAQs table
   await sql`
     CREATE TABLE IF NOT EXISTS faqs (
       id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -438,7 +428,7 @@ export async function initDb(): Promise<void> {
     `;
   }
 
-  // â”€â”€ TUTORIALS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Tutorials table
   await sql`
     CREATE TABLE IF NOT EXISTS tutorials (
       id                 INT AUTO_INCREMENT PRIMARY KEY,
@@ -462,7 +452,7 @@ export async function initDb(): Promise<void> {
   if (Number(tutorialCount[0].c) === 0) {
     const ak1Steps = JSON.stringify([
       { title: 'Persiapkan Dokumen', content: 'Siapkan KTP asli dan fotokopi, ijazah terakhir (asli dan fotokopi), pas foto ukuran 3x4 (2 lembar), dan surat keterangan dari kelurahan (jika diperlukan).' },
-      { title: 'Datang ke Kantor Disnakertrans', content: 'Kunjungi kantor Disnakertrans Kabupaten Serang di Jl. Kawasan Puspemkab Serang No.B1, Kaserangan, Kec. Ciruas. Buka Seninâ€“Jumat pukul 08.00â€“15.00 WIB.' },
+      { title: 'Datang ke Kantor Disnakertrans', content: 'Kunjungi kantor Disnakertrans Kabupaten Serang di Jl. Kawasan Puspemkab Serang No.B1, Kaserangan, Kec. Ciruas. Buka Senin-Jumat pukul 08.00-15.00 WIB.' },
       { title: 'Ambil Nomor Antrian', content: 'Setelah sampai, ambil nomor antrian di loket pelayanan AK1 dan tunggu dipanggil oleh petugas.' },
       { title: 'Isi Formulir Permohonan', content: 'Isi formulir permohonan kartu AK1 dengan data diri yang lengkap dan benar. Pastikan semua kolom terisi.' },
       { title: 'Serahkan Berkas', content: 'Serahkan formulir beserta dokumen persyaratan kepada petugas. Petugas akan memverifikasi kelengkapan berkas Anda.' },
@@ -474,7 +464,7 @@ export async function initDb(): Promise<void> {
       { title: 'Isi Formulir Pengaduan', content: 'Isi data diri (nama, email) dan tuliskan isi pengaduan dengan jelas dan detail. Sertakan bukti/lampiran jika ada.' },
       { title: 'Submit Pengaduan', content: 'Klik tombol "Kirim Pengaduan". Sistem akan otomatis menghasilkan nomor tiket pengaduan untuk Anda.' },
       { title: 'Cek Email Konfirmasi', content: 'Periksa email Anda untuk mendapatkan konfirmasi nomor tiket dan informasi tindak lanjut pengaduan.' },
-      { title: 'Pantau Status Pengaduan', content: 'Pengaduan Anda akan ditindaklanjuti dalam 3Ã—24 jam hari kerja. Balasan akan dikirimkan ke email yang Anda daftarkan.' },
+      { title: 'Pantau Status Pengaduan', content: 'Pengaduan Anda akan ditindaklanjuti dalam 3x24 jam hari kerja. Balasan akan dikirimkan ke email yang Anda daftarkan.' },
     ]);
     const lowonganSteps = JSON.stringify([
       { title: 'Buat Kartu AK1', content: 'Pastikan Anda memiliki kartu AK1 (kartu pencari kerja) sebagai syarat utama melamar kerja secara resmi.' },
@@ -491,7 +481,7 @@ export async function initDb(): Promise<void> {
     `;
   }
 
-  // â”€â”€ SITE CONTENT TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Site content table
   await sql`
     CREATE TABLE IF NOT EXISTS site_content (
       id         INT AUTO_INCREMENT PRIMARY KEY,
@@ -522,7 +512,7 @@ export async function initDb(): Promise<void> {
         ('contact_address',    'Alamat Kantor',           'Jl. Kawasan Puspemkab Serang No.B1, Kaserangan, Kec. Ciruas, Kabupaten Serang, Banten 42182', 'textarea', 'contact'),
         ('contact_phone',      'Nomor Telepon',           '(0254) 200234',                                        'text',     'contact'),
         ('contact_email',      'Email Instansi',          'disnakertrans@serangkab.go.id',                        'text',     'contact'),
-        ('contact_hours',      'Jam Operasional',         'Senin â€“ Jumat: 08.00 â€“ 15.00 WIB',                    'text',     'contact'),
+        ('contact_hours',      'Jam Operasional',         'Senin - Jumat: 08.00 - 15.00 WIB',                    'text',     'contact'),
         ('social_instagram',   'Instagram',               'https://instagram.com/disnakertrans_serang',           'url',      'social'),
         ('social_youtube',     'YouTube',                 '',                                                     'url',      'social'),
         ('social_facebook',    'Facebook',                '',                                                     'url',      'social'),
@@ -534,7 +524,7 @@ export async function initDb(): Promise<void> {
     `;
   }
 
-  // â”€â”€ MEDIA LIBRARY TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Media library table
   await sql`
     CREATE TABLE IF NOT EXISTS media_library (
       id            INT AUTO_INCREMENT PRIMARY KEY,
@@ -550,7 +540,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ CHATBOT LOGS TABLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Chatbot logs table
   await sql`
     CREATE TABLE IF NOT EXISTS chatbot_logs (
       id             INT AUTO_INCREMENT PRIMARY KEY,
@@ -564,7 +554,7 @@ export async function initDb(): Promise<void> {
     )
   `;
 
-  // â”€â”€ SEED ADMIN USERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // Seed admin users
   const adminCount = await sql`SELECT COUNT(*) AS c FROM admin_users`;
   if (Number(adminCount[0].c) === 0) {
     const demoAccounts = [
@@ -586,7 +576,7 @@ export async function initDb(): Promise<void> {
     console.log('[DB] Seeded 6 demo admin accounts');
   }
 
-  // ── LIVECHAT TABLES ──────────────────────────────────────────────
+  // Livechat tables
   await sql`
     CREATE TABLE IF NOT EXISTS livechat_sessions (
       id               INT AUTO_INCREMENT PRIMARY KEY,

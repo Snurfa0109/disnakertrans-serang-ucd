@@ -1,7 +1,4 @@
-/**
- * Complaint (Pengaduan) Service — Business logic layer.
- * Upgraded with full status lifecycle, ticket numbers, assignment, internal notes.
- */
+// Complaint (pengaduan) service
 
 import sql from '@/lib/db';
 import cache from '@/lib/cache';
@@ -67,9 +64,7 @@ export interface TimelineEvent {
   time: string;
 }
 
-/**
- * Submit a new complaint. Returns the created complaint's ID and ticket number.
- */
+// Create new complaint and return ID + ticket number
 export async function createComplaint(data: ComplaintInput): Promise<{ id: number; ticketNumber: string }> {
   const { name, email, phone, nik, subject, message, type, attachments, is_confidential } = data;
   const date = new Date().toISOString();
@@ -118,9 +113,7 @@ export async function createComplaint(data: ComplaintInput): Promise<{ id: numbe
   }
 }
 
-/**
- * Get all complaints with optional filters and pagination.
- */
+// List complaints with filters and pagination
 export async function getComplaints(params: {
   status?: ComplaintStatus | 'pending' | 'processed';
   type?: 'umum' | 'hubungan_industrial' | string;
@@ -190,9 +183,7 @@ export async function getComplaints(params: {
   return { items, total, page, perPage };
 }
 
-/**
- * Get complaints for CSV / Excel export (up to 1,000 records).
- */
+// List complaints for export (max 500)
 export async function getComplaintsForExport(filters: {
   status?: ComplaintStatus | 'pending' | 'processed' | string;
   type?: string;
@@ -209,17 +200,12 @@ export async function getComplaintsForExport(filters: {
   return result.items;
 }
 
-/**
- * Get a single complaint by ID.
- */
 export async function getComplaintById(id: number): Promise<Complaint | null> {
   const rows = await sql`SELECT * FROM pengaduan WHERE id = ${id}`;
   return (rows[0] as Complaint) || null;
 }
 
-/**
- * Update a complaint (status, assigned_to, internal_notes, admin_reply, timeline, etc.).
- */
+// Update complaint fields and append timeline entry
 export async function updateComplaint(id: number, data: Partial<{
   status: ComplaintStatus | string;
   assigned_to: number | null;
@@ -234,7 +220,7 @@ export async function updateComplaint(id: number, data: Partial<{
   admin_reply_by: string;
   timeline: string | null;
 }>): Promise<boolean> {
-  // Fetch existing complaint to compute timeline updates if needed
+  // Auto-append timeline event when status/reply/disposisi changes
   let updatedTimelineStr = data.timeline;
   if (updatedTimelineStr === undefined && (data.status !== undefined || data.admin_reply !== undefined || data.disposisi_bidang !== undefined)) {
     try {
@@ -327,25 +313,19 @@ export async function updateComplaint(id: number, data: Partial<{
   fields.push('updated_at = NOW()');
   params.push(id);
 
-  const result = await sql.unsafe(
+  await sql.unsafe(
     `UPDATE pengaduan SET ${fields.join(', ')} WHERE id = $${params.length}`,
     params
   );
-  const affected = Number((result as any)?.count ?? (result as any)?.affectedRows ?? 1);
   cache.invalidateByPrefix('complaints:');
   return true;
 }
 
-/**
- * Update complaint status (legacy compat).
- */
 export async function updateComplaintStatus(id: number, status: ComplaintStatus | string): Promise<boolean> {
   return updateComplaint(id, { status });
 }
 
-/**
- * Track complaints by ticket number, phone number, NIK, or email.
- */
+// Search complaints by ticket, phone, NIK, or email
 export async function trackComplaints(keyword: string): Promise<Complaint[]> {
   const clean = (keyword || '').trim();
   if (!clean) return [];
@@ -384,25 +364,17 @@ export async function trackComplaints(keyword: string): Promise<Complaint[]> {
   }
 }
 
-/**
- * Delete a complaint.
- */
 export async function deleteComplaint(id: number): Promise<boolean> {
   const result = await sql`DELETE FROM pengaduan WHERE id = ${id}`;
   cache.invalidateByPrefix('complaints:');
   return result.count > 0;
 }
 
-/**
- * Mark complaint as spam or not.
- */
 export async function updateSpamStatus(id: number, isSpam: boolean): Promise<boolean> {
   return updateComplaint(id, { is_spam: isSpam });
 }
 
-/**
- * Get complaint statistics.
- */
+// Aggregate complaint counts by status
 export async function getComplaintStats(): Promise<ComplaintStats> {
   const cacheKey = 'complaints:stats';
   const cached = cache.get<ComplaintStats>(cacheKey);
@@ -437,9 +409,7 @@ export async function getComplaintStats(): Promise<ComplaintStats> {
   return stats;
 }
 
-/**
- * Get all complaints for CSV export (no pagination).
- */
+// Export all matching complaints without pagination
 export async function getAllComplaintsForExport(params: {
   status?: string;
   type?: string;

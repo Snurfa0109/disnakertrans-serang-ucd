@@ -90,7 +90,7 @@ export default function AdminDashboardPage() {
           name: authData.data?.user?.name || "Admin",
         });
 
-        // Fetch recent activity (only for superadmin — API checks internally)
+        // Superadmin-only; API enforces role check
         try {
           const activityRes = await fetch("/api/admin/audit-log?perPage=5");
           if (activityRes.ok) {

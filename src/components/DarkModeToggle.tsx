@@ -7,7 +7,6 @@ export default function DarkModeToggle() {
     const [isDark, setIsDark] = useState(false);
 
     useEffect(() => {
-        // Check localStorage or system preference
         const stored = localStorage.getItem("theme");
         if (stored === "dark" || (!stored && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
             setIsDark(true);

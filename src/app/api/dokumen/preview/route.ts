@@ -9,7 +9,7 @@ function isValidPreviewUrl(urlStr: string): boolean {
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
 
     const hostname = parsed.hostname.toLowerCase();
-    // Block loopback, private IPs, and cloud metadata service
+    // Block loopback, private IPs, and metadata hosts
     if (
       hostname === 'localhost' ||
       hostname === '127.0.0.1' ||
@@ -52,12 +52,12 @@ export async function GET(req: NextRequest) {
     return new NextResponse('URL Dokumen tidak ditemukan', { status: 404 });
   }
 
-  // If targetUrl is local path in /uploads/...
+  // Local upload path
   if (targetUrl.startsWith('/')) {
     return NextResponse.redirect(new URL(targetUrl, req.url));
   }
 
-  // SSRF Protection: Validate external URL
+  // SSRF guard for external URLs
   if (!isValidPreviewUrl(targetUrl)) {
     return new NextResponse('Akses URL eksternal tidak diizinkan', { status: 400 });
   }
@@ -72,7 +72,6 @@ export async function GET(req: NextRequest) {
     });
 
     if (!upstreamRes.ok) {
-      // If upstream failed or timed out, redirect to original URL so browser handles it or shows download prompt
       return NextResponse.redirect(targetUrl);
     }
 
@@ -90,7 +89,6 @@ export async function GET(req: NextRequest) {
     });
   } catch (err) {
     console.warn('[API] /api/dokumen/preview proxy timeout/error, redirecting:', err);
-    // Fallback: redirect directly to the target URL
     return NextResponse.redirect(targetUrl);
   }
 }

@@ -1,7 +1,4 @@
-/**
- * Generate a URL-friendly slug from a string.
- * Handles Indonesian characters and special cases.
- */
+// Generate URL-friendly slug
 export function generateSlug(text: string): string {
   return text
     .toLowerCase()
@@ -12,18 +9,14 @@ export function generateSlug(text: string): string {
     .replace(/[òóôõö]/g, 'o')
     .replace(/[ùúûü]/g, 'u')
     .replace(/[ñ]/g, 'n')
-    .replace(/[^\w\s-]/g, '') // Remove non-word chars except whitespace and hyphens
-    .replace(/[\s_]+/g, '-') // Replace spaces/underscores with hyphens
-    .replace(/-+/g, '-') // Collapse multiple hyphens
-    .replace(/^-+|-+$/g, ''); // Trim leading/trailing hyphens
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
-/**
- * Generate a summary from the full content text.
- * Extracts the first ~200 characters of meaningful text.
- */
+// Extract short plain-text summary
 export function generateSummary(content: string, maxLength = 200): string {
-  // Strip any remaining HTML tags
   const text = content
     .replace(/<[^>]*>/g, '')
     .replace(/\s+/g, ' ')
@@ -31,41 +24,34 @@ export function generateSummary(content: string, maxLength = 200): string {
 
   if (text.length <= maxLength) return text;
 
-  // Cut at the last space before maxLength to avoid breaking words
+  // Cut at word boundary
   const truncated = text.substring(0, maxLength);
   const lastSpace = truncated.lastIndexOf(' ');
   return (lastSpace > 0 ? truncated.substring(0, lastSpace) : truncated) + '...';
 }
 
-/**
- * Clean HTML content, keeping only safe text content.
- * Removes scripts, styles, and other dangerous elements.
- */
+// Strip unsafe HTML tags and attributes
 export function cleanContent(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, '')
     .replace(/<style[\s\S]*?<\/style>/gi, '')
     .replace(/<iframe[\s\S]*?<\/iframe>/gi, '')
-    .replace(/on\w+="[^"]*"/gi, '') // Remove inline event handlers
-    .replace(/style="[^"]*"/gi, '') // Remove inline styles
+    .replace(/on\w+="[^"]*"/gi, '')
+    .replace(/style="[^"]*"/gi, '')
     .trim();
 }
 
-/**
- * Parse an Indonesian date string like "04 March 2026" into an ISO date.
- */
+// Parse Indonesian date string to ISO
 export function parseIndonesianDate(dateStr: string): string {
   try {
-    // Try standard parsing first
     const date = new Date(dateStr);
     if (!isNaN(date.getTime())) {
       return date.toISOString();
     }
   } catch {
-    // Fall through to manual parsing
+    // Fallback to manual month parsing
   }
 
-  // Manual month mapping for Indonesian date formats
   const months: Record<string, number> = {
     january: 0, februari: 1, february: 1, maret: 2, march: 2,
     april: 3, mei: 4, may: 4, juni: 5, june: 5,
@@ -85,12 +71,10 @@ export function parseIndonesianDate(dateStr: string): string {
     }
   }
 
-  return new Date().toISOString(); // Fallback to now
+  return new Date().toISOString();
 }
 
-/**
- * Standard API response format
- */
+// Standard API response wrapper
 export interface ApiResponse<T> {
   status: 'success' | 'error';
   data: T;
@@ -115,10 +99,7 @@ export function errorResponse(message: string): ApiResponse<null> {
   return { status: 'error', data: null, message };
 }
 
-/**
- * Category-based fallback thumbnail image helper.
- * Ensures every news card always has a high-quality relevant image.
- */
+// Fallback thumbnail image by category
 export function getCategoryFallbackImage(category?: string | null): string {
   const cat = (category || '').toLowerCase();
   if (cat.includes('lattas') || cat.includes('pelatihan')) {

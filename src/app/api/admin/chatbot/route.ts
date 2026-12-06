@@ -33,7 +33,7 @@ export async function GET(request: Request) {
   const totalFallbacks = Number(statsRow?.total_fallbacks) || 0;
   const totalMessages = Number(statsRow?.total_messages) || 0;
 
-  // Most asked questions (top last_query)
+  // Top asked queries
   const topQueries = await sql`
     SELECT last_query, COUNT(*) AS count
     FROM chatbot_logs
@@ -74,7 +74,7 @@ export async function GET(request: Request) {
   }));
 }
 
-/** POST /api/admin/chatbot — log a chatbot session (called from Chatbot.tsx) */
+// Log chatbot session
 export async function POST(request: Request) {
   try {
     const body = await request.json();

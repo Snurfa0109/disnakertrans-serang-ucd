@@ -161,7 +161,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
   const [activeTab, setActiveTab] = useState<'semua' | 'pelatihan' | 'lowongan' | 'event'>('semua');
   const [lokerCategory, setLokerCategory] = useState<'semua' | 'dalam_negeri' | 'luar_negeri'>('semua');
 
-  // Listen to URL query params and hash
+  // Sync tab from URL query/hash
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -205,7 +205,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
 
   return (
     <div className="w-full">
-      {/* ── Section Header & Filter Tabs ── */}
+      {/* Header & tab filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-8 gap-5 border-b border-gray-200 dark:border-slate-800 pb-6">
         <div>
           <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white tracking-tight">
@@ -216,7 +216,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
           </p>
         </div>
 
-        {/* ── Clean Tab Filter Buttons ── */}
+        {/* Tab buttons */}
         <div className="flex items-center bg-gray-100 dark:bg-slate-800/80 p-1 rounded-xl border border-gray-200 dark:border-slate-700/60 overflow-x-auto self-start lg:self-auto shrink-0">
           <button
             onClick={() => setActiveTab('semua')}
@@ -265,7 +265,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
         </div>
       </div>
 
-      {/* ── Lowongan Sub-Filter (Dalam Negeri vs Luar Negeri) ── */}
+      {/* Lowongan region filter */}
       {activeTab === 'lowongan' && (
         <div className="flex flex-wrap items-center gap-1.5 mb-6 bg-white dark:bg-slate-800 p-1.5 rounded-lg border border-gray-200 dark:border-slate-700 w-fit">
           <span className="text-xs font-medium text-gray-500 dark:text-gray-400 px-2.5">Wilayah:</span>
@@ -302,7 +302,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
         </div>
       )}
 
-      {/* ── Info Acuan UMK Kabupaten Serang 2026 di Tab Lowongan (UCD Contextual Placement) ── */}
+      {/* UMK Serang 2026 reference banner */}
       {activeTab === 'lowongan' && (
         <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-800/80 border border-blue-200/80 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5">
@@ -324,12 +324,10 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
         </div>
       )}
 
-      {/* ── Content Display Grid ── */}
-
-      {/* 1. TAB SEMUA / MIXED */}
+      {/* Tab: Semua */}
       {activeTab === 'semua' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Lowongan Cards */}
+          {/* Lowongan */}
           {lowonganList.slice(0, 2).map((job) => (
             <div
               key={`mix-job-${job.id}`}
@@ -375,18 +373,16 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
                 </div>
               </div>
 
-              <a
-                href={job.source_url || "https://karirhub.kemnaker.go.id/lowongan-dalam-negeri/lowongan"}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                href={`/lowongan/${job.id}`}
                 className="w-full py-2 px-3 bg-gray-50 dark:bg-slate-800 hover:bg-[#0A192F] hover:text-white dark:hover:bg-blue-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors border border-gray-200 dark:border-slate-700"
               >
-                Detail Lowongan <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+                Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           ))}
 
-          {/* Pelatihan Cards */}
+          {/* Pelatihan */}
           {pelatihanList.slice(0, 3).map((p) => (
             <div
               key={`mix-pelatihan-${p.id}`}
@@ -419,19 +415,17 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
               </div>
 
               <div className="p-5 pt-0">
-                <a
-                  href={p.source_url || "https://skillhub.kemnaker.go.id/pelatihan?filters=locations:3165c146-2174-4ab7-91e9-948fc4ef97ea%23BANTEN%2Bprovince%7C"}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={`/pelatihan/${p.id}`}
                   className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                 >
-                  Daftar di Skillhub <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                  Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             </div>
           ))}
 
-          {/* Event Card */}
+          {/* Event */}
           {defaultEvents.slice(0, 1).map((ev) => (
             <div
               key={`mix-event-${ev.id}`}
@@ -479,7 +473,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
             </div>
           ))}
 
-          {/* Quick links to full categories */}
+          {/* Category shortcuts */}
           <div className="col-span-full flex flex-wrap items-center justify-between gap-4 pt-4 mt-2 border-t border-gray-200 dark:border-slate-800">
             <p className="text-xs text-gray-500 dark:text-gray-400">
               Menampilkan ikhtisar peluang teratas. Pilih tab di atas untuk melihat seluruh daftar.
@@ -502,7 +496,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
         </div>
       )}
 
-      {/* 2. TAB PELATIHAN ONLY */}
+      {/* Tab: Pelatihan */}
       {activeTab === 'pelatihan' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {pelatihanList.length === 0 ? (
@@ -542,14 +536,12 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
                 </div>
 
                 <div className="p-5 pt-0">
-                  <a
-                    href={p.source_url || "https://skillhub.kemnaker.go.id/pelatihan?filters=locations:3165c146-2174-4ab7-91e9-948fc4ef97ea%23BANTEN%2Bprovince%7C"}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={`/pelatihan/${p.id}`}
                     className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm"
                   >
-                    Daftar di Skillhub Kemnaker <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
+                    Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
             ))
@@ -557,7 +549,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
         </div>
       )}
 
-      {/* 3. TAB LOWONGAN ONLY */}
+      {/* Tab: Lowongan */}
       {activeTab === 'lowongan' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredLowongan.length === 0 ? (
@@ -612,21 +604,19 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
                   </div>
                 </div>
 
-                <a
-                  href={job.source_url || "https://karirhub.kemnaker.go.id/lowongan-dalam-negeri/lowongan"}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href={`/lowongan/${job.id}`}
                   className="w-full py-2 px-3 bg-gray-50 dark:bg-slate-800 hover:bg-[#0A192F] hover:text-white dark:hover:bg-blue-600 text-gray-700 dark:text-gray-200 font-semibold rounded-lg text-xs flex items-center justify-center gap-1.5 transition-colors border border-gray-200 dark:border-slate-700"
                 >
-                  Detail Lowongan <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                  Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
             ))
           )}
         </div>
       )}
 
-      {/* 4. TAB EVENT ONLY */}
+      {/* Tab: Event */}
       {activeTab === 'event' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {defaultEvents.map((ev) => (
@@ -678,7 +668,7 @@ export default function AgendaHub({ pelatihanList = [], lowonganList = [], event
         </div>
       )}
 
-      {/* ── Footer Navigation Action Bar ── */}
+      {/* Footer bar */}
       <div className="mt-10 p-5 bg-white dark:bg-[#1E293B] border border-gray-200 dark:border-slate-700 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-4">
         <p className="text-xs text-gray-500 dark:text-gray-400">
           Data terintegrasi: <span className="text-gray-800 dark:text-white font-medium">Disnakertrans Kab. Serang</span> & <span className="text-blue-700 dark:text-blue-400 font-medium">KarirHub / SIAPkerja Kemnaker RI</span>

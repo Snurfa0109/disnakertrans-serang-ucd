@@ -2,14 +2,7 @@ import { NextResponse } from 'next/server';
 import { getComplaintStats } from '@/lib/services/complaint.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/complaints/stats
- * 
- * Returns complaint statistics:
- * - total complaints
- * - total pending
- * - total processed
- */
+// GET /api/complaints/stats - aggregate complaint counts
 export async function GET() {
   try {
     const stats = await getComplaintStats();

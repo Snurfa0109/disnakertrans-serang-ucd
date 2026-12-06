@@ -37,18 +37,17 @@ export async function POST(request: Request) {
 
     if (!file) return NextResponse.json(errorResponse('File tidak ditemukan'), { status: 400 });
 
-    // Validate file size (max 10MB)
+    // Max 10MB
     if (file.size > 10 * 1024 * 1024) {
       return NextResponse.json(errorResponse('Ukuran file maksimal 10MB'), { status: 400 });
     }
 
-    // Determine file type
     const mime = file.type;
     let fileType: 'image' | 'pdf' | 'document' = 'document';
     if (mime.startsWith('image/')) fileType = 'image';
     else if (mime === 'application/pdf') fileType = 'pdf';
 
-    // Validate file extension whitelist
+    // Allowed extensions only
     const allowedMediaExtensions = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'pdf', 'doc', 'docx', 'xls', 'xlsx'];
     const rawExt = file.name.split('.').pop()?.toLowerCase() || '';
     if (!allowedMediaExtensions.includes(rawExt)) {
@@ -58,12 +57,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // Generate unique filename
     const ext = rawExt;
     const unique = crypto.randomBytes(12).toString('hex');
     const filename = `${unique}.${ext}`;
 
-    // Save to /public/uploads/
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');
     await mkdir(uploadDir, { recursive: true });
     const buffer = Buffer.from(await file.arrayBuffer());

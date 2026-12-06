@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/auth/check
- * Verifies current session and returns user info including role.
- */
+// Verify active admin session
 export async function GET() {
   const session = await getSession();
 

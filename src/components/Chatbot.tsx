@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
     X, Send, User, RotateCcw, Headphones, Bot, 
-    Clock, CheckCircle2, AlertCircle, ArrowLeft, RefreshCw 
+    CheckCircle2, RefreshCw 
 } from "lucide-react";
 
 type ChatRole = "bot" | "user" | "petugas" | "system";
@@ -41,57 +41,57 @@ const quickReplies = [
 function getBotReply(userMessage: string): string {
     const msg = userMessage.toLowerCase().trim();
 
-    // ── Live Chat Handover ─────────────────────────────────────────────
+    // Live chat handover
     if (/petugas|orang|manusia|cs\b|customer service|bicara dengan petugas|hubungi petugas|live chat|livechat|bicara langsung|ngomong sama orang/.test(msg)) {
         return "HANDOVER_TO_PETUGAS";
     }
 
-    // ── Salam / Greeting ─────────────────────────────────────────────
+    // Greeting
     if (/halo|hai|hi\b|hey|assalamu|selamat (pagi|siang|sore|malam|datang)|permisi|hei|alo/.test(msg)) {
         return "Halo! 👋 Selamat datang di layanan informasi Disnakertrans Kabupaten Serang.\n\nSilakan tanyakan apa saja seputar layanan ketenagakerjaan kami. Saya siap membantu!";
     }
 
-    // ── Identitas Bot ─────────────────────────────────────────────────
+    // Bot identity
     if (/siapa (kamu|anda|kau|lu|lo)|nama (kamu|bot|asisten|anda)|kang satria|ini siapa|bot apa|tentang bot/.test(msg)) {
         return "Saya Kang SATRIA 🤖 (Serang Assistant for Training, Recruitment, & Information Access)\n\nAsisten virtual resmi Dinas Tenaga Kerja & Transmigrasi Kabupaten Serang.\n\nSaya bisa membantu informasi seputar:\n• 📋 Kartu AK-1\n• 💼 Lowongan kerja\n• 🎓 Pelatihan BLK\n• 📢 Pengaduan ketenagakerjaan\n• Dan layanan lainnya\n\n🌐 Kunjungi website kami untuk info lengkap.";
     }
 
-    // ── AK-1 / Kartu Kuning ───────────────────────────────────────────
+    // AK-1 / Kartu Kuning
     if (/ak-?1|kartu kuning|kartu pencari kerja|ak\.1|buat kartu|daftar pencari kerja|kpk|pencaker/.test(msg)) {
         return "📋 Kartu AK-1 (Kartu Kuning) adalah tanda pendaftaran resmi pencari kerja.\n\n🔗 Daftar online:\nhttps://bahagia.serangkab.go.id\n\nLangkah pendaftaran:\n1️⃣ Buka link di atas atau install app Serang Bahagia\n2️⃣ Buat akun dengan email aktif\n3️⃣ Pilih menu 'Kartu AK.1'\n4️⃣ Isi data & unggah dokumen\n5️⃣ Tunggu verifikasi petugas\n6️⃣ Unduh kartu AK-1 dalam format PDF\n\n📄 Syarat: KTP Kab. Serang + Ijazah terakhir\n\n👉 Lihat layanan lengkap: /layanan-publik";
     }
 
-    // ── Lowongan Kerja ────────────────────────────────────────────────
+    // Lowongan kerja
     if (/lowongan|loker|cari kerja|bursa kerja|job fair|rekrut|hiring|kerja apa|info kerja|pekerjaan|karir|vacancy/.test(msg)) {
         return "💼 Informasi Lowongan Kerja:\n\n🔗 Portal Peluang Disnakertrans Serang:\n/peluang\n\n🔗 KarirHub Kemnaker (nasional):\nhttps://karirhub.kemnaker.go.id\n\nMelalui platform di atas Anda bisa mencari lowongan dari perusahaan terverifikasi, membuat profil pencari kerja, dan mendaftar secara gratis.\n\nAda pertanyaan lain seputar lowongan kerja?";
     }
 
-    // ── Pelatihan / BLK ───────────────────────────────────────────────
+    // Pelatihan / BLK
     if (/pelatihan|blk|balai latihan|kursus|vokasi|sertifikasi|skill|keahlian|kompetensi|latihan kerja|diklat/.test(msg)) {
         return "🎓 Program Pelatihan Kerja BLK:\n\n🔗 Jadwal & Info Pelatihan:\n/pelatihan\n\n🔗 Pendaftaran via Skillhub Kemnaker:\nhttps://skillhub.kemnaker.go.id/pelatihan\n\nProgram pelatihan vokasi bersertifikat tersedia di Balai Latihan Kerja (BLK) Disnakertrans Kab. Serang. Gratis untuk masyarakat umum!\n\nCek jadwal terbaru dan daftar langsung melalui link di atas.";
     }
 
-    // ── Pengaduan / Laporan ───────────────────────────────────────────
+    // Pengaduan
     if (/pengaduan|aduan|lapor|keluhan|komplain|sengketa|masalah kerja|phk|hubungan industrial|kasus tenaga kerja|melapor/.test(msg)) {
         return "📢 Layanan Pengaduan Ketenagakerjaan:\n\n🔗 Form Pengaduan Online:\n/pengaduan\n\n📧 Email: disnakertrans@serangkab.go.id\n📞 Telepon: (0254) 200234\n\nPengaduan akan ditangani dalam 3×24 jam kerja. Untuk sengketa hubungan industrial, Anda juga dapat datang langsung ke kantor Disnakertrans Kab. Serang.";
     }
 
-    // ── Jam Operasional ───────────────────────────────────────────────
+    // Jam operasional
     if (/jam (buka|kerja|kantor|pelayanan|operasional)|waktu pelayanan|buka jam|tutup jam|hari kerja|jam berapa/.test(msg)) {
         return "🕐 Jam Pelayanan Disnakertrans Kab. Serang:\n\n📅 Senin – Kamis: 08.00 – 16.00 WIB\n📅 Jumat: 08.00 – 16.30 WIB\n📅 Sabtu & Minggu: Tutup\n\nLayanan online tersedia 24 jam melalui:\n🌐 /layanan-publik";
     }
 
-    // ── Alamat / Lokasi ───────────────────────────────────────────────
+    // Alamat kantor
     if (/alamat|lokasi|kantor|dimana|di mana|letak|gedung|peta|maps|gmaps|google maps|cara ke|rute/.test(msg)) {
         return "📍 Kantor Disnakertrans Kabupaten Serang:\n\nJl. Kawasan Puspemkab Serang No.B1\nKaserangan, Kec. Ciruas, Kab. Serang, Banten\n\n📞 (0254) 200234\n📧 disnakertrans@serangkab.go.id\n\n🗺️ Buka di Google Maps:\nhttps://maps.app.goo.gl/wTa7unGsbCJjCZdb8";
     }
 
-    // ── Perizinan / OSS ───────────────────────────────────────────────
+    // Perizinan / OSS
     if (/oss|perizinan|izin usaha|izin tempat|siup|nib|wajib lapor|laporan ketenagakerjaan|lkk/.test(msg)) {
         return "📋 Perizinan & Laporan Ketenagakerjaan:\n\n🔗 OSS – Online Single Submission:\nhttps://oss.go.id\n\n🔗 Wajib Lapor Ketenagakerjaan:\nhttps://wajiblapor.kemnaker.go.id\n\nUntuk konsultasi lebih lanjut, hubungi kami:\n📞 (0254) 200234\n📧 disnakertrans@serangkab.go.id";
     }
 
-    // ── Fallback ──────────────────────────────────────────────────────
+    // Fallback
     const isQuestion = /apa|bagaimana|gimana|gmn|cara|dimana|kapan|berapa|siapa|kenapa|mengapa|boleh|bisa|\?/.test(msg);
     if (isQuestion || msg.length > 8) {
         return "Mohon maaf, saya belum dapat menjawab pertanyaan tersebut secara otomatis. 🙏\n\nAnda dapat mengklik tombol **'Hubungi Petugas Piket'** di bawah untuk langsung berkonsultasi dengan petugas asli Disnakertrans!";
@@ -101,10 +101,16 @@ function getBotReply(userMessage: string): string {
 }
 
 function renderText(text: string) {
-    const TOKEN = /(https?:\/\/[^\s]+|\/[a-z][a-z0-9\-/#]*)/g;
+    const TOKEN = /(\*\*[^*]+\*\*|https?:\/\/[^\s]+|\/[a-z][a-z0-9\-/#]*)/g;
     const parts = text.split(TOKEN);
     return parts.map((part, i) => {
-        if (/^https?:\/\//.test(part)) {
+        if (/^\*\*[^*]+\*\*$/.test(part)) {
+            return (
+                <strong key={i} className="font-bold text-gray-900 dark:text-white">
+                    {part.slice(2, -2)}
+                </strong>
+            );
+        } else if (/^https?:\/\//.test(part)) {
             return (
                 <a
                     key={i}
@@ -145,7 +151,7 @@ export default function Chatbot() {
     const [isTyping, setIsTyping] = useState(false);
     const [isConnecting, setIsConnecting] = useState(false);
 
-    // Livechat Session State
+    // Livechat state
     const [liveSessionId, setLiveSessionId] = useState<string | null>(null);
     const [citizenName, setCitizenName] = useState<string>("");
     const [showRegisterForm, setShowRegisterForm] = useState(false);
@@ -158,7 +164,7 @@ export default function Chatbot() {
     const inputRef = useRef<HTMLInputElement>(null);
     const pollIntervalRef = useRef<any>(null);
 
-    // Load persisted chat from localStorage on mount
+    // Restore chat from localStorage
     useEffect(() => {
         if (typeof window === "undefined") return;
         try {
@@ -182,7 +188,7 @@ export default function Chatbot() {
         } catch {}
     }, []);
 
-    // Save messages & mode to localStorage on update
+    // Persist chat to localStorage
     useEffect(() => {
         if (typeof window === "undefined") return;
         try {
@@ -194,19 +200,24 @@ export default function Chatbot() {
         } catch {}
     }, [messages, mode, liveSessionId]);
 
-    // Auto-scroll on new message
+    // Auto-scroll to latest message
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isTyping, showRegisterForm]);
 
-    // Focus input on open
     useEffect(() => {
         if (isOpen && inputRef.current && !showRegisterForm) {
             inputRef.current.focus();
         }
     }, [isOpen, showRegisterForm, mode]);
 
-    // Polling livechat messages if in petugas mode
+    useEffect(() => {
+        const handleOpenChatbot = () => setIsOpen(true);
+        window.addEventListener("open-chatbot", handleOpenChatbot);
+        return () => window.removeEventListener("open-chatbot", handleOpenChatbot);
+    }, []);
+
+    // Poll petugas replies in livechat mode
     const pollMessages = useCallback(async () => {
         if (!liveSessionId || mode !== "petugas") return;
         try {
@@ -214,7 +225,6 @@ export default function Chatbot() {
             if (res.ok) {
                 const data = await res.json();
                 if (data.success && Array.isArray(data.messages)) {
-                    // Convert livechat backend messages
                     const formatted: Message[] = data.messages.map((m: any) => ({
                         id: m.id,
                         role: m.sender_type === "citizen" ? "user" : m.sender_type === "petugas" ? "petugas" : "system",
@@ -223,7 +233,7 @@ export default function Chatbot() {
                         time: new Date(m.created_at).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
                     }));
 
-                    // Merge avoiding duplicates
+                    // Merge without duplicates
                     setMessages((prev) => {
                         const existingIds = new Set(prev.map((p) => String(p.id)));
                         const newMsgs = formatted.filter((f) => !existingIds.has(String(f.id)));
@@ -249,13 +259,12 @@ export default function Chatbot() {
         };
     }, [mode, liveSessionId, pollMessages]);
 
-    // Toast helper
     const showToast = (msg: string) => {
         setToastMessage(msg);
         setTimeout(() => setToastMessage(null), 3000);
     };
 
-    // Confirm Reset Chat (Custom Notification, Tanpa Browser Alert/Confirm Bawaan)
+    // Reset chat history
     const handleConfirmReset = () => {
         setMessages(initialBotMessages);
         setMode("bot");
@@ -272,10 +281,9 @@ export default function Chatbot() {
         showToast("Riwayat obrolan berhasil dibersihkan");
     };
 
-    // Handover to Petugas
+    // Switch to live agent mode
     const handleStartLiveAgent = () => {
         if (liveSessionId) {
-            // Sudah punya sesi livechat aktif
             setMode("petugas");
             const sysMsg: Message = {
                 id: Date.now(),
@@ -285,12 +293,11 @@ export default function Chatbot() {
             };
             setMessages((prev) => [...prev, sysMsg]);
         } else {
-            // Tampilkan form nama singkat
             setShowRegisterForm(true);
         }
     };
 
-    // Submit form registrasi sesi live chat
+    // Register new livechat session
     const handleRegisterSession = async (e?: React.FormEvent) => {
         if (e && e.preventDefault) e.preventDefault();
         const name = regName.trim() || "Warga Serang";
@@ -322,7 +329,7 @@ export default function Chatbot() {
                 console.warn("[LiveChat] Server API unavailable, using local session:", networkErr);
             }
 
-            // Selalu aktifkan sesi live chat tanpa macet
+            // Activate session even if API fails
             setLiveSessionId(sessionId);
             setMode("petugas");
             setShowRegisterForm(false);
@@ -337,7 +344,7 @@ export default function Chatbot() {
             showToast("Berhasil terhubung dengan Petugas Piket");
         } catch (err) {
             console.error("[LiveChat] Error connecting session:", err);
-            // Fallback darurat agar UI tidak macet
+            // UI fallback on error
             setShowRegisterForm(false);
             setMode("petugas");
         } finally {
@@ -345,7 +352,7 @@ export default function Chatbot() {
         }
     };
 
-    // Switch back to Kang Satria AI
+    // Switch back to AI bot mode
     const handleSwitchToBot = () => {
         setMode("bot");
         const sysMsg: Message = {
@@ -357,7 +364,7 @@ export default function Chatbot() {
         setMessages((prev) => [...prev, sysMsg]);
     };
 
-    // Send Message
+    // Send user message (livechat or AI bot)
     const sendMessage = async (text: string) => {
         if (!text.trim()) return;
         const trimmed = text.trim();
@@ -373,7 +380,6 @@ export default function Chatbot() {
         setInput("");
 
         if (mode === "petugas" && liveSessionId) {
-            // Kirim pesan ke API LiveChat Petugas
             try {
                 await fetch("/api/livechat/messages", {
                     method: "POST",
@@ -390,7 +396,7 @@ export default function Chatbot() {
                 console.error("Gagal mengirim pesan livechat:", err);
             }
 
-            // Respons konfirmasi petugas piket otomatis untuk memastikan alur demo livechat interaktif
+            // Auto-acknowledge reply for responsive UX
             setTimeout(() => {
                 const autoOfficerReply: Message = {
                     id: Date.now() + 10,
@@ -402,7 +408,6 @@ export default function Chatbot() {
                 setMessages((prev) => [...prev, autoOfficerReply]);
             }, 1800);
         } else {
-            // Mode AI Bot Kang Satria
             setIsTyping(true);
             setTimeout(() => {
                 const reply = getBotReply(trimmed);
@@ -430,7 +435,7 @@ export default function Chatbot() {
 
     return (
         <>
-            {/* FLOATING TRIGGER BUTTON — KANG SATRIA */}
+            {/* Floating trigger button */}
             <AnimatePresence>
                 {!isOpen && (
                     <motion.button
@@ -468,11 +473,11 @@ export default function Chatbot() {
                 )}
             </AnimatePresence>
 
-            {/* UNIFIED CHAT WINDOW (Shopee-Style Hybrid: AI Bot + Live Agent) */}
+            {/* Chat window */}
             <AnimatePresence>
                 {isOpen && (
                     <>
-                        {/* Backdrop khusus Mobile agar fokus & bisa klik luar untuk tutup */}
+                        {/* Mobile backdrop */}
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -488,7 +493,7 @@ export default function Chatbot() {
                             transition={{ duration: 0.2 }}
                             className="fixed inset-x-3 bottom-3 sm:inset-auto sm:bottom-6 sm:right-6 z-50 sm:w-[390px] h-[calc(100dvh-5.5rem)] max-h-[580px] sm:h-[550px] bg-white dark:bg-[#1E293B] rounded-2xl sm:rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700 flex flex-col overflow-hidden"
                         >
-                        {/* ─── DYNAMIC HEADER ─── */}
+                        {/* Header */}
                         <div
                             className={`shrink-0 px-4 py-3 flex items-center justify-between text-white transition-colors ${
                                 mode === "petugas"
@@ -526,7 +531,6 @@ export default function Chatbot() {
                                 </div>
                             </div>
 
-                            {/* Actions: Reset & Close */}
                             <div className="flex items-center gap-1">
                                 <button
                                     onClick={() => setShowResetConfirm(true)}
@@ -546,7 +550,7 @@ export default function Chatbot() {
                             </div>
                         </div>
 
-                        {/* ─── CUSTOM IN-APP CONFIRMATION NOTIFICATION (Pengganti alert/confirm browser) ─── */}
+                        {/* Reset confirmation banner */}
                         <AnimatePresence>
                             {showResetConfirm && (
                                 <motion.div
@@ -588,7 +592,7 @@ export default function Chatbot() {
                             )}
                         </AnimatePresence>
 
-                        {/* ─── TOAST NOTIFICATION ─── */}
+                        {/* Toast */}
                         <AnimatePresence>
                             {toastMessage && (
                                 <motion.div
@@ -603,7 +607,7 @@ export default function Chatbot() {
                             )}
                         </AnimatePresence>
 
-                        {/* ─── LIVE AGENT SWITCH BAR (Ala Shopee) ─── */}
+                        {/* Mode switch bar */}
                         <div className="px-3.5 py-2 bg-blue-50/90 dark:bg-[#0F172A] border-b border-blue-100 dark:border-gray-800 flex items-center justify-between text-[11px] shrink-0">
                             {mode === "bot" ? (
                                 <>
@@ -637,7 +641,7 @@ export default function Chatbot() {
                             )}
                         </div>
 
-                        {/* ─── MESSAGES CONTAINER ─── */}
+                        {/* Messages */}
                         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3 bg-gray-50/70 dark:bg-[#0B1120]">
                             {messages.map((msg) => (
                                 <motion.div
@@ -652,14 +656,12 @@ export default function Chatbot() {
                                             : ""
                                     }`}
                                 >
-                                    {/* System Banner Message */}
                                     {msg.role === "system" ? (
                                         <div className="max-w-[90%] px-3.5 py-2 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/80 rounded-xl text-[11px] text-amber-800 dark:text-amber-200 text-center leading-relaxed">
                                             {renderText(msg.text)}
                                         </div>
                                     ) : (
                                         <>
-                                            {/* Avatar */}
                                             <div
                                                 className={`shrink-0 mt-0.5 w-7 h-7 rounded-full flex items-center justify-center text-xs ${
                                                     msg.role === "bot"
@@ -682,7 +684,6 @@ export default function Chatbot() {
                                                 )}
                                             </div>
 
-                                            {/* Bubble */}
                                             <div
                                                 className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed shadow-2xs ${
                                                     msg.role === "user"
@@ -709,7 +710,6 @@ export default function Chatbot() {
                                 </motion.div>
                             ))}
 
-                            {/* Typing Indicator */}
                             {isTyping && (
                                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-2.5">
                                     <div className="w-7 h-7 rounded-full bg-[#EEF2FF] border border-blue-100 shrink-0 mt-0.5 flex items-center justify-center">
@@ -735,7 +735,7 @@ export default function Chatbot() {
                                 </motion.div>
                             )}
 
-                            {/* In-Chat Mini Form to Connect to Petugas */}
+                            {/* Livechat registration form */}
                             {showRegisterForm && (
                                 <motion.div
                                     initial={{ opacity: 0, scale: 0.95 }}
@@ -780,7 +780,6 @@ export default function Chatbot() {
                                             <button
                                                 type="submit"
                                                 onClick={(e) => {
-                                                    // Trigger langsung tanpa menunggu form propagation
                                                     handleRegisterSession(e);
                                                 }}
                                                 disabled={isConnecting}
@@ -807,7 +806,7 @@ export default function Chatbot() {
                             <div ref={messagesEndRef} />
                         </div>
 
-                        {/* ─── QUICK REPLIES (Hanya di mode bot jika pesan masih sedikit) ─── */}
+                        {/* Quick replies */}
                         {mode === "bot" && messages.length <= 3 && !showRegisterForm && (
                             <div className="px-3.5 py-2 border-t border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1E293B] shrink-0">
                                 <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1.5">
@@ -827,7 +826,7 @@ export default function Chatbot() {
                             </div>
                         )}
 
-                        {/* ─── INPUT FORM ─── */}
+                        {/* Input bar */}
                         <form
                             onSubmit={handleSubmit}
                             className="px-3.5 py-3 border-t border-gray-100 dark:border-gray-700 bg-white dark:bg-[#1E293B] flex items-center gap-2 shrink-0"

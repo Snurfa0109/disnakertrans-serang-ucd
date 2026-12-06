@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, Plus, Pencil, Trash2, Check, X, Eye, EyeOff, Clock, AlertCircle, Link2, ChevronUp, ChevronDown, GripVertical } from "lucide-react";
+import { BookOpen, Plus, Pencil, Trash2, Check, X, Eye, EyeOff, Clock, AlertCircle, ChevronUp, ChevronDown } from "lucide-react";
 
 const CATEGORIES = ["AK1", "Pengaduan", "Pelatihan", "Lowongan Kerja", "Hubungan Industrial", "Umum"] as const;
 type Category = typeof CATEGORIES[number];
@@ -28,7 +28,7 @@ const CAT_COLORS: Record<string, string> = {
 
 export default function AdminTutorialsPage() {
   const [tutorials, setTutorials] = useState<Tutorial[]>([]);
-  const [total, setTotal] = useState(0);
+  const [, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [catFilter, setCatFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");

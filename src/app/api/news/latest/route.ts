@@ -2,12 +2,7 @@ import { NextResponse } from 'next/server';
 import { getLatestNews } from '@/lib/services/news.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/news/latest
- * 
- * Returns the latest 3–6 news items for the homepage.
- * Query params: limit (default: 6, max: 10)
- */
+// GET /api/news/latest - latest news items (limit 1-10)
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);

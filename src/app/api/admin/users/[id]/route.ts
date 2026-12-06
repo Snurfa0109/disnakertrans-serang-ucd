@@ -4,7 +4,7 @@ import { getAdminUserById, updateAdminUser, deleteAdminUser } from '@/lib/servic
 import { logAction } from '@/lib/services/audit.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/** PATCH /api/admin/users/[id] — update admin user */
+// Update admin user (superadmin)
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session || session.user.role !== 'superadmin') {
@@ -19,7 +19,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = await request.json();
     const { name, email, password, role, is_active } = body;
 
-    // Prevent super admin from deactivating themselves
+    // Prevent deactivating own account
     if (userId === session.user.id && is_active === 0) {
       return NextResponse.json(errorResponse('Tidak dapat menonaktifkan akun sendiri'), { status: 400 });
     }
@@ -54,7 +54,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 }
 
-/** DELETE /api/admin/users/[id] */
+// Delete admin user (superadmin)
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
   if (!session || session.user.role !== 'superadmin') {

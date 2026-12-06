@@ -10,10 +10,10 @@ interface LeafletMapProps {
   onSelectKecamatan: (id: string | null) => void;
 }
 
-// Bounding box of Kabupaten Serang mainland (prevents zooming out to entire Java island)
+// Kab. Serang mainland bounding box
 const SERANG_MAINLAND_BOUNDS: [[number, number], [number, number]] = [
-  [-6.34, 105.82], // Barat Daya (Padarincang / Cinangka)
-  [-5.91, 106.42], // Timur Laut (Pulo Ampel / Tanara)
+  [-6.34, 105.82],
+  [-5.91, 106.42],
 ];
 
 export default function LeafletMapInner({ selectedId, onSelectKecamatan }: LeafletMapProps) {
@@ -35,7 +35,7 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
     import('leaflet').then((L) => {
       if (!isMounted || !containerRef.current) return;
 
-      // Reset default icon paths
+      // Initialize map & layers
       delete (L.Icon.Default.prototype as any)._getIconUrl;
       L.Icon.Default.mergeOptions({
         iconRetinaUrl: '',
@@ -43,7 +43,6 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
         shadowUrl: '',
       });
 
-      // 1. Initialize Map focused on Kabupaten Serang mainland
       const map = L.map(containerRef.current, {
         center: [KABUPATEN_SERANG_INFO.centerLat, KABUPATEN_SERANG_INFO.centerLng],
         zoom: 10,
@@ -56,28 +55,25 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
 
       mapRef.current = map;
 
-      // 2. Add Zoom Control top-left
       L.control.zoom({ position: 'topleft' }).addTo(map);
 
-      // 3. Add Tile Layer (OpenStreetMap)
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 18,
         minZoom: 9,
       }).addTo(map);
 
-      // 4. Add Attribution
       L.control
         .attribution({ position: 'bottomright', prefix: false })
         .addAttribution('&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors')
         .addTo(map);
 
-      // 5. Render Official GeoJSON Boundary Polygons
+      // Render kecamatan GeoJSON polygons
       L.geoJSON(geojsonData as any, {
         style: (feature: any) => {
           const fid = feature?.properties?.id;
           const isSelected = mapRef.current?._currentSelectedId === fid;
           return {
-            color: isSelected ? '#ea580c' : '#0284c7', // Orange for selected, blue for default
+            color: isSelected ? '#ea580c' : '#0284c7',
             weight: isSelected ? 3 : 1.6,
             opacity: isSelected ? 1 : 0.85,
             fillColor: isSelected ? '#ea580c' : '#0284c7',
@@ -90,7 +86,6 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
 
           featureLayersRef.current[fid] = layer;
 
-          // Tooltip on Hover
           layer.bindTooltip(
             `<div style="font-weight: 700; font-size: 11px; color: #0f172a; padding: 2px 4px;">${name}</div>`,
             {
@@ -101,7 +96,6 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
             }
           );
 
-          // Hover interactions
           layer.on('mouseover', () => {
             const isSelected = mapRef.current?._currentSelectedId === fid;
             if (!isSelected) {
@@ -125,14 +119,12 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
             }
           });
 
-          // Click to Select
           layer.on('click', () => {
             onSelectRef.current(fid);
           });
         },
       }).addTo(map);
 
-      // Fit map bounds cleanly to Kabupaten Serang mainland (never zoom out to entire Java)
       map.fitBounds(SERANG_MAINLAND_BOUNDS, { padding: [15, 15] });
 
       setTimeout(() => {
@@ -149,25 +141,23 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
     };
   }, []);
 
-  // Update selection, polygon styles, and active pin marker
+  // Sync selected polygon style and pin marker
   useEffect(() => {
     if (!mapRef.current) return;
     const map = mapRef.current;
     map._currentSelectedId = selectedId;
 
     import('leaflet').then((L) => {
-      // 1. Remove previous active marker
       if (activeMarkerRef.current) {
         map.removeLayer(activeMarkerRef.current);
         activeMarkerRef.current = null;
       }
 
-      // 2. Update styles for all polygon features
       Object.entries(featureLayersRef.current).forEach(([fid, layer]) => {
         const isSelected = selectedId === fid;
         if (isSelected) {
           layer.setStyle({
-            color: '#ea580c', // Bright orange border (Wilayah terpilih)
+            color: '#ea580c',
             weight: 3.2,
             opacity: 1,
             fillColor: '#ea580c',
@@ -176,7 +166,7 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
           layer.bringToFront();
         } else {
           layer.setStyle({
-            color: '#0284c7', // Cyan-blue border (Wilayah kecamatan)
+            color: '#0284c7',
             weight: 1.6,
             opacity: 0.85,
             fillColor: '#0284c7',
@@ -185,7 +175,7 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
         }
       });
 
-      // 3. Zoom / Fly to view & add active marker
+      // Zoom to selected kecamatan and place marker
       if (!selectedId || selectedId === 'kab-serang') {
         map.fitBounds(SERANG_MAINLAND_BOUNDS, {
           padding: [15, 15],
@@ -196,7 +186,6 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
         const selectedKec = kecamatanData.find((k: KecamatanInfo) => k.id === selectedId);
 
         if (selectedLayer) {
-          // Fit to polygon bounds smoothly
           map.fitBounds(selectedLayer.getBounds(), {
             padding: [40, 40],
             maxZoom: 13,
@@ -206,7 +195,6 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
           map.flyTo([selectedKec.lat, selectedKec.lng], 12.5, { duration: 1 });
         }
 
-        // Place custom prominent pin at selected kecamatan's centroid
         if (selectedKec) {
           const activePinIcon = L.divIcon({
             className: 'active-selected-pin',
@@ -255,7 +243,7 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
     <div className="relative w-full h-[450px] sm:h-[500px] lg:h-[540px] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 isolate z-0">
       <div ref={containerRef} className="w-full h-full relative z-0" />
 
-      {/* Legend Overlay (Top Right) - Matches screenshot */}
+      {/* Map legend */}
       <div className="absolute top-3.5 right-3.5 z-20 bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-sm px-3.5 py-2 rounded-lg shadow-md border border-gray-200 dark:border-gray-700 flex items-center gap-4 text-xs font-semibold text-gray-700 dark:text-gray-200 pointer-events-none select-none">
         <div className="flex items-center gap-1.5">
           <span className="w-3.5 h-3.5 rounded-sm border-2 border-[#0284c7] bg-[#0284c7]/25 inline-block shrink-0" />
@@ -267,7 +255,7 @@ export default function LeafletMapInner({ selectedId, onSelectKecamatan }: Leafl
         </div>
       </div>
 
-      {/* Bottom Left Badge - Matches screenshot */}
+      {/* Active region badge */}
       <div className="absolute bottom-4 left-4 z-20 bg-[#0b5c7e] text-white px-3.5 py-1.5 rounded-lg shadow-md font-bold text-xs tracking-wide pointer-events-none">
         {selectedId && selectedId !== 'kab-serang'
           ? (kecamatanData.find((k) => k.id === selectedId)?.name || 'Kabupaten Serang')

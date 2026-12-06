@@ -2,11 +2,7 @@ import { NextResponse } from 'next/server';
 import { getNewsById, updateNews, deleteNews } from '@/lib/services/news.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/news/:id
- * 
- * Get a single news item by ID.
- */
+// GET /api/news/:id
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -32,11 +28,7 @@ export async function GET(
   }
 }
 
-/**
- * PUT /api/news/:id
- * 
- * Update a news item (admin).
- */
+// PUT /api/news/:id
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -64,11 +56,7 @@ export async function PUT(
   }
 }
 
-/**
- * DELETE /api/news/:id
- * 
- * Delete a news item (admin).
- */
+// DELETE /api/news/:id
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Smartphone, Download, ExternalLink, CheckCircle2, FileText, Clock } from "lucide-react";
+import { ArrowLeft, Smartphone, Download, ExternalLink, CheckCircle2, Clock } from "lucide-react";
 
 export const metadata = {
     title: "Tutorial Kartu AK-1 Online | Disnakertrans Serang"
@@ -55,12 +55,11 @@ export default function TutorialAK1Page() {
                 </div>
             </section>
 
-            {/* Tutorial Steps */}
+            {/* Steps */}
             <section className="py-20 bg-[#F8FAFC] dark:bg-[#0B1120]">
                 <div className="container mx-auto px-4 xl:px-12 max-w-4xl">
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-12">Langkah-Langkah Pembuatan</h2>
                     <div className="space-y-6">
-                        {/* Step 1 */}
                         <div className="flex gap-6 items-start group">
                             <div className="w-12 h-12 bg-[#0A192F] text-[#FBBF24] rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 shadow-md group-hover:scale-110 transition-transform">1</div>
                             <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-100 dark:border-gray-700 flex-1 group-hover:shadow-md transition-shadow shadow-sm">
@@ -77,7 +76,6 @@ export default function TutorialAK1Page() {
                             </div>
                         </div>
 
-                        {/* Step 2 */}
                         <div className="flex gap-6 items-start group">
                             <div className="w-12 h-12 bg-[#0A192F] text-[#FBBF24] rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 shadow-md group-hover:scale-110 transition-transform">2</div>
                             <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-100 dark:border-gray-700 flex-1 group-hover:shadow-md transition-shadow shadow-sm">
@@ -88,7 +86,6 @@ export default function TutorialAK1Page() {
                             </div>
                         </div>
 
-                        {/* Step 3 */}
                         <div className="flex gap-6 items-start group">
                             <div className="w-12 h-12 bg-[#0A192F] text-[#FBBF24] rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 shadow-md group-hover:scale-110 transition-transform">3</div>
                             <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-100 dark:border-gray-700 flex-1 group-hover:shadow-md transition-shadow shadow-sm">
@@ -99,7 +96,6 @@ export default function TutorialAK1Page() {
                             </div>
                         </div>
 
-                        {/* Step 4 */}
                         <div className="flex gap-6 items-start group">
                             <div className="w-12 h-12 bg-[#0A192F] text-[#FBBF24] rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 shadow-md group-hover:scale-110 transition-transform">4</div>
                             <div className="bg-white dark:bg-[#1E293B] rounded-xl p-6 border border-gray-100 dark:border-gray-700 flex-1 group-hover:shadow-md transition-shadow shadow-sm">
@@ -110,7 +106,6 @@ export default function TutorialAK1Page() {
                             </div>
                         </div>
 
-                        {/* Step 5 */}
                         <div className="flex gap-6 items-start group">
                             <div className="w-12 h-12 bg-[#FBBF24] text-[#0A192F] rounded-xl flex items-center justify-center font-extrabold text-lg shrink-0 shadow-md group-hover:scale-110 transition-transform">5</div>
                             <div className="bg-[#FFFBEB] rounded-xl p-6 border border-amber-100 flex-1 group-hover:shadow-md transition-shadow shadow-sm">

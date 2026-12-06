@@ -1,9 +1,4 @@
-/**
- * Rate Limiter for Next.js Route Handlers
- *
- * In-memory sliding window rate limiter to protect public API endpoints
- * (like complaints submission and captcha validation) from bot abuse and spam.
- */
+// In-memory sliding window rate limiter
 
 import { NextResponse } from 'next/server';
 
@@ -17,7 +12,7 @@ class MemoryRateLimiter {
   private sweepInterval: NodeJS.Timeout | null = null;
 
   constructor() {
-    // Periodically sweep expired entries every 5 minutes to prevent memory leak
+    // Sweep expired entries every 5 minutes
     if (typeof setInterval !== 'undefined') {
       this.sweepInterval = setInterval(() => this.sweep(), 5 * 60 * 1000);
       if (this.sweepInterval.unref) {
@@ -35,9 +30,7 @@ class MemoryRateLimiter {
     }
   }
 
-  /**
-   * Check and increment hit count for a given identifier
-   */
+  // Check and increment hit count
   limit(key: string, maxHits = 5, windowSeconds = 600): {
     success: boolean;
     limit: number;
@@ -49,7 +42,6 @@ class MemoryRateLimiter {
     const record = this.store.get(key);
 
     if (!record || now > record.resetAt) {
-      // First hit or window expired
       this.store.set(key, {
         count: 1,
         resetAt: now + windowMs,
@@ -63,7 +55,6 @@ class MemoryRateLimiter {
       };
     }
 
-    // Existing active window
     if (record.count >= maxHits) {
       const resetSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
       return {
@@ -86,16 +77,12 @@ class MemoryRateLimiter {
   }
 }
 
-// Global singleton instance
 const globalLimiter = new MemoryRateLimiter();
 
-/**
- * Helper to safely extract client IP from Next.js / Node Request
- */
+// Extract client IP from request headers
 export function getClientIp(request: Request): string {
   const forwardedFor = request.headers.get('x-forwarded-for');
   if (forwardedFor) {
-    // Can be comma-separated list: "client, proxy1, proxy2"
     const clientIp = forwardedFor.split(',')[0].trim();
     if (clientIp) return clientIp;
   }
@@ -110,14 +97,12 @@ export function getClientIp(request: Request): string {
 }
 
 export interface RateLimitOptions {
-  limit?: number;        // Max allowed requests in the window (default: 5)
-  windowSeconds?: number; // Time window in seconds (default: 600s / 10 mins)
-  prefix?: string;       // Key prefix, e.g. "complaint"
+  limit?: number;
+  windowSeconds?: number;
+  prefix?: string;
 }
 
-/**
- * Check rate limit for an incoming request
- */
+// Check rate limit for incoming request
 export function checkRateLimit(request: Request, options: RateLimitOptions = {}) {
   const ip = getClientIp(request);
   const prefix = options.prefix || 'api';
@@ -139,9 +124,7 @@ export function checkRateLimit(request: Request, options: RateLimitOptions = {})
   };
 }
 
-/**
- * Helper to create a standardized 429 Too Many Requests response
- */
+// Build 429 Too Many Requests response
 export function createRateLimitResponse(resetSeconds: number, customMessage?: string) {
   const minutes = Math.ceil(resetSeconds / 60);
   const message = customMessage || 

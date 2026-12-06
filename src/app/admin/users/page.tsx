@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  Users, Plus, Pencil, Trash2, Search, Filter, ShieldCheck, ShieldOff,
+  Users, Pencil, Trash2, Search, ShieldCheck, ShieldOff,
   RotateCcw, X, Eye, EyeOff, UserPlus, Check, AlertCircle,
 } from "lucide-react";
 

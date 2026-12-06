@@ -25,7 +25,6 @@ export async function GET(request: NextRequest) {
     search,
   });
 
-  // Helper to escape CSV values
   const escapeCsv = (val: any) => {
     if (val === null || val === undefined) return '""';
     const str = String(val).replace(/"/g, '""');
@@ -74,7 +73,7 @@ export async function GET(request: NextRequest) {
     ].join(';');
   });
 
-  // UTF-8 BOM (\uFEFF) ensures Excel displays Indonesian characters and formatting correctly
+  // UTF-8 BOM for Excel compatibility
   const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
 
   const today = new Date().toISOString().slice(0, 10);

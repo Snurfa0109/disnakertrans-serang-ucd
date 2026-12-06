@@ -21,7 +21,7 @@
     --foreground: #F1F5F9;
   }
 
-  /* Force light mode for admin dashboard — overrides .dark */
+  /* Force light mode for admin dashboard */
   .force-light,
   .force-light * {
     --background: #F8FAFC !important;
@@ -34,7 +34,7 @@
     @apply antialiased transition-colors duration-300;
   }
 
-  /* High Contrast Accessibility Mode (WCAG 2.1 Level AAA) */
+  /* High contrast accessibility mode */
   html.high-contrast,
   html.high-contrast body {
     background-color: #000000 !important;
@@ -46,7 +46,7 @@
   }
 }
 
-/* Custom Indeterminate Loading Bar Animation */
+/* Indeterminate loading bar */
 @keyframes indeterminate-bar {
   0% {
     transform: translateX(-100%);
@@ -63,7 +63,7 @@
   animation: indeterminate-bar 1.5s ease-in-out infinite;
 }
 
-/* Print Optimization for Tanda Terima Digital (Strict 1-Page Output) */
+/* Print layout for single-page receipt */
 @media print {
   @page {
     size: A4 portrait;
@@ -80,12 +80,12 @@
     padding: 0 !important;
   }
 
-  /* When printing the receipt modal, HIDE ALL other elements in body (Navbar, Main 3500px, Footer, Toolbar, Chatbot) */
+  /* Hide all elements except receipt portal when printing */
   body.printing-receipt-mode > *:not(#receipt-portal-root) {
     display: none !important;
   }
 
-  /* Modern CSS :has fallback */
+  /* :has fallback */
   body:has(#receipt-portal-root) > *:not(#receipt-portal-root) {
     display: none !important;
   }

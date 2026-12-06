@@ -1,11 +1,4 @@
-/**
- * Cron Scheduler
- * 
- * Automatically runs the news scraper every 8 hours.
- * Uses node-cron for scheduling within the Next.js server process.
- * 
- * Import this module in the app's instrumentation file to start the scheduler.
- */
+// Cron scheduler for automatic news scraping
 
 import cron from 'node-cron';
 import { scrapeNews } from '@/lib/scraper';
@@ -14,17 +7,13 @@ let isSchedulerRunning = false;
 let lastRunAt: string | null = null;
 let lastResult: { newArticles: number; totalScraped: number; errors: string[] } | null = null;
 
-/**
- * Start the cron scheduler.
- * Runs scraper every 8 hours: at 00:00, 08:00, and 16:00.
- */
+// Start cron scheduler (every 8 hours)
 export function startScheduler() {
   if (isSchedulerRunning) {
     console.log('[Scheduler] Already running, skipping duplicate start');
     return;
   }
 
-  // Run every 8 hours: "0 0,8,16 * * *"
   const schedule = process.env.SCRAPE_CRON || '0 0,8,16 * * *';
 
   cron.schedule(schedule, async () => {
@@ -52,7 +41,7 @@ export function startScheduler() {
   isSchedulerRunning = true;
   console.log(`[Scheduler] Started with schedule: ${schedule}`);
 
-  // Run an initial scrape on startup (after a 10-second delay to let the server boot)
+  // Optional initial scrape after server boot
   if (process.env.SCRAPE_ON_STARTUP === 'true') {
     setTimeout(async () => {
       console.log('[Scheduler] Running initial startup scrape...');
@@ -67,9 +56,7 @@ export function startScheduler() {
   }
 }
 
-/**
- * Get the scheduler status for monitoring.
- */
+// Return scheduler status
 export function getSchedulerStatus() {
   return {
     running: isSchedulerRunning,

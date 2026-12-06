@@ -5,13 +5,10 @@ import { successResponse, errorResponse } from '@/lib/utils';
 import { getClientIP } from '@/lib/auth';
 import { checkRateLimit, createRateLimitResponse } from '@/lib/rateLimit';
 
-/**
- * POST /api/auth/login
- * Authenticates admin user with email + password (bcrypt).
- */
+// Admin login with rate limit and bcrypt verification
 export async function POST(request: Request) {
   try {
-    // Rate Limiting: max attempts per window (relaxed in development for testing)
+    // Rate limit login attempts
     const rateLimit = checkRateLimit(request, {
       prefix: 'admin_login',
       limit: process.env.NODE_ENV === 'development' ? 100 : 10,
@@ -47,7 +44,6 @@ export async function POST(request: Request) {
     const ip = getClientIP(request);
     const token = await createSession(user.id, ip);
 
-    // Log login action (fire and forget)
     logAction({
       actorId: user.id,
       actorName: user.name,
@@ -69,7 +65,7 @@ export async function POST(request: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 8, // 8 hours
+      maxAge: 60 * 60 * 8,
       path: '/',
     });
 

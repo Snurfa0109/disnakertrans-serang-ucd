@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HelpCircle, Plus, Pencil, Trash2, Check, X, Search, Filter, Eye, EyeOff, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { HelpCircle, Plus, Pencil, Trash2, Check, X, Search, Eye, EyeOff, AlertCircle, ChevronDown, ChevronUp } from "lucide-react";
 
 const CATEGORIES = ["AK1", "Pengaduan", "Pelatihan", "Lowongan Kerja", "Hubungan Industrial", "Umum"] as const;
 type Category = typeof CATEGORIES[number];

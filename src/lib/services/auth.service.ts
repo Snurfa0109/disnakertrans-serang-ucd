@@ -1,6 +1,4 @@
-/**
- * Auth Service — handles admin user CRUD and session management.
- */
+// Admin auth and session service
 
 import sql from '@/lib/db';
 import bcrypt from 'bcryptjs';
@@ -20,14 +18,13 @@ export interface AdminUserRow {
 
 export async function createSession(userId: number, ipAddress: string = ''): Promise<string> {
   const token = crypto.randomBytes(48).toString('hex');
-  const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString(); // 8 hours
+  const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
 
   await sql`
     INSERT INTO admin_sessions (user_id, token, ip_address, expires_at)
     VALUES (${userId}, ${token}, ${ipAddress}, ${expiresAt})
   `;
 
-  // Update last_login
   await sql`UPDATE admin_users SET last_login = NOW() WHERE id = ${userId}`;
 
   return token;
@@ -51,7 +48,6 @@ export async function getAdminUsers(params: {
   const perPage = Math.min(50, Math.max(1, params.perPage || 20));
   const offset = (page - 1) * perPage;
 
-  // Build dynamic WHERE clause
   const conditions: string[] = [];
   const queryValues: (string | number)[] = [];
 

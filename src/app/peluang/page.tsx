@@ -1,7 +1,7 @@
 import sql from "@/lib/db";
 import AgendaHub from "@/components/AgendaHub";
 import Link from "next/link";
-import { Sparkles, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import lowonganBackup from "@/data/lowongan-backup.json";
 import pelatihanBackup from "@/data/pelatihan-backup.json";
 import eventsBackup from "@/data/events-backup.json";
@@ -38,14 +38,14 @@ export default async function PeluangPage() {
     console.error('[PeluangPage] DB query error:', err);
   }
 
-  // Fallback data lengkap agar di Vercel selalu terisi penuh (Pelatihan: 8, Lowongan: 64, Event: 5)
+  // Fallback to local JSON backups if DB empty
   if (!allJadwal || allJadwal.length === 0) allJadwal = pelatihanBackup;
   if (!allLowongan || allLowongan.length === 0) allLowongan = lowonganBackup;
   if (!allEvents || allEvents.length === 0) allEvents = eventsBackup;
 
   return (
     <div className="min-h-screen pb-16 bg-[#F8FAFC] dark:bg-[#0B1120]">
-      {/* ── Clean Hero / Header ── */}
+      {/* Hero */}
       <section className="bg-[#0A192F] pt-[104px] pb-8 sm:pt-28 sm:pb-10 lg:pt-30 lg:pb-12 text-white relative border-b border-white/10">
         <div className="container mx-auto px-4 xl:px-12 relative z-10">
           <div className="max-w-3xl">
@@ -72,7 +72,7 @@ export default async function PeluangPage() {
         </div>
       </section>
 
-      {/* ── Content Section ── */}
+      {/* Content */}
       <section className="py-10 lg:py-14">
         <div className="container mx-auto px-4 xl:px-12">
           <AgendaHub pelatihanList={allJadwal} lowonganList={allLowongan} eventList={allEvents} />

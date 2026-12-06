@@ -132,7 +132,7 @@ export default function AnalyticsPage() {
     }
   };
 
-  // ─── EXPORT HELPERS ─────────────────────────────────
+  // Export helpers
   const getExportRows = () => {
     if (!data) return [];
     return data.logs.data.map(l => ({
@@ -157,11 +157,9 @@ export default function AnalyticsPage() {
   };
 
   const exportExcel = () => {
-    // Tab-separated values as .xls — opens in Excel
     const rows = getExportRows();
     if (rows.length === 0) return;
     const headers = Object.keys(rows[0]);
-    const tsv = [headers.join("\t"), ...rows.map(r => headers.map(h => (r as any)[h] || "").join("\t"))].join("\n");
     const html = `<html><head><meta charset="UTF-8"></head><body><table><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${headers.map(h => `<td>${(r as any)[h] || ""}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
     downloadBlob(html, "application/vnd.ms-excel", `analytics_${range}d.xls`);
     setExportOpen(false);
@@ -207,11 +205,9 @@ export default function AnalyticsPage() {
     return l.page_path?.toLowerCase().includes(q) || l.browser?.toLowerCase().includes(q) || l.device?.toLowerCase().includes(q) || l.visitor_id?.toLowerCase().includes(q);
   }) || [];
 
-  const activeRangeLabel = isCustomRange ? "Custom" : RANGES.find(r => r.value === range)?.label || "";
-
   return (
     <div className="space-y-6">
-      {/* ═══ TOOLBAR ═══ */}
+      {/* Toolbar */}
       <div className="bg-white rounded-xl border border-gray-100 p-4 space-y-3">
         {/* Row 1: Title + Actions */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

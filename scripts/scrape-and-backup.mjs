@@ -188,7 +188,7 @@ async function main() {
   const pool = mysql.createPool(DB_CONFIG);
 
   try {
-    // 1. Ambil URL yang sudah ada di DB
+    // Skip already scraped URLs
     const [existing] = await pool.execute('SELECT source_url FROM news WHERE source_url IS NOT NULL');
     const existingUrls = new Set(existing.map(r => r.source_url));
     console.log(`Berita saat ini di database: ${existing.length}`);
@@ -205,7 +205,7 @@ async function main() {
           continue;
         }
 
-        await sleep(1500); // Sopan pada server sumber
+        await sleep(1500);
         const detail = await scrapeDetailPage(item.source_url);
 
         const title = detail.title || item.title;
@@ -245,7 +245,7 @@ async function main() {
       await sleep(1500);
     }
 
-    // 2. Buat backup JSON semua berita di DB ke file permanen
+    // Export DB backup to JSON
     const [allDbNews] = await pool.execute(
       'SELECT id, title, slug, description, summary, content, thumbnail, category, source_url, source_name, date FROM news ORDER BY id ASC'
     );

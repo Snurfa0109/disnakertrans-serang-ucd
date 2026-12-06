@@ -80,7 +80,6 @@ export default function RootLayout({
       <head>
         <link rel="icon" href="/images/logokabserang.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/images/logokabserang.png" />
-        {/* Prevent flash of wrong theme (runs before page renders) */}
       </head>
       <body className="flex flex-col min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] text-gray-900 dark:text-gray-100 transition-colors duration-300" suppressHydrationWarning>
         <Script id="theme-init" strategy="beforeInteractive">{`

@@ -4,10 +4,7 @@ import { getComplaints, updateComplaint, deleteComplaint } from '@/lib/services/
 import { logAction } from '@/lib/services/audit.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/admin/complaints
- * Admin: list complaints with full filtering + pagination
- */
+// List complaints (admin)
 export async function GET(request: NextRequest) {
   const session = await getSession();
   if (!session) {
@@ -16,7 +13,7 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
 
-  // Role-based filtering: hijamsostek only sees hubungan_industrial
+  // Scope complaints by admin role
   const userRole = session.user.role;
   let typeFilter = searchParams.get('type') || undefined;
   if (userRole === 'hijamsostek') {
@@ -45,10 +42,7 @@ export async function GET(request: NextRequest) {
   );
 }
 
-/**
- * PATCH /api/admin/complaints
- * Admin: update status, assign, internal notes
- */
+// Update complaint (admin)
 export async function PATCH(request: NextRequest) {
   const session = await getSession();
   if (!session) {
@@ -100,10 +94,7 @@ export async function PATCH(request: NextRequest) {
   }
 }
 
-/**
- * DELETE /api/admin/complaints?id=<id>
- * Admin: delete a complaint
- */
+// Delete complaint (superadmin)
 export async function DELETE(request: NextRequest) {
   const session = await getSession();
   if (!session || session.user.role !== 'superadmin') {

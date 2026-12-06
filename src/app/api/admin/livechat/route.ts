@@ -10,10 +10,7 @@ import {
 } from '@/lib/services/livechat.service';
 import sql from '@/lib/db';
 
-/**
- * GET /api/admin/livechat
- * Query params: status (all, waiting, active, closed), search, sessionId
- */
+// GET /api/admin/livechat - detail by sessionId or list sessions
 export async function GET(request: NextRequest) {
   try {
     const adminSession = await getSession();
@@ -24,7 +21,6 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const sessionId = searchParams.get('sessionId');
 
-    // If specific sessionId requested, return its detail and messages
     if (sessionId) {
       const session = await getLiveChatSession(sessionId);
       if (!session) {
@@ -38,7 +34,6 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Otherwise list all sessions
     const status = searchParams.get('status') || 'all';
     const search = searchParams.get('search') || '';
 
@@ -59,10 +54,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/**
- * POST /api/admin/livechat
- * Petugas sends a message to citizen
- */
+// POST /api/admin/livechat - send petugas reply
 export async function POST(request: NextRequest) {
   try {
     const adminSession = await getSession();
@@ -91,7 +83,7 @@ export async function POST(request: NextRequest) {
       message: message.trim(),
     });
 
-    // Auto assign if unassigned
+    // Auto-assign to replying petugas if unassigned
     if (!session.assigned_petugas) {
       await assignSession(sessionId, petugasName);
     }
@@ -109,10 +101,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-/**
- * PATCH /api/admin/livechat
- * Manage session: assign, close, reopen
- */
+// PATCH /api/admin/livechat - assign, close, or reopen session
 export async function PATCH(request: NextRequest) {
   try {
     const adminSession = await getSession();

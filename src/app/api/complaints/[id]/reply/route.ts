@@ -4,11 +4,7 @@ import { getComplaintById, updateComplaint } from '@/lib/services/complaint.serv
 import { getSession } from '@/lib/auth';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * POST /api/complaints/[id]/reply
- * 
- * Send a reply email to the complainant and persist the response to the tracking system.
- */
+// POST /api/complaints/[id]/reply - save official reply and notify via email
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -27,11 +23,9 @@ export async function POST(
       return NextResponse.json(errorResponse('Isi balasan harus diisi'), { status: 400 });
     }
 
-    // Get current admin session (if logged in)
     const session = await getSession();
     const adminName = session?.user?.name || 'Petugas Disnakertrans Kab. Serang';
 
-    // Get the complaint
     const complaint = await getComplaintById(id);
     if (!complaint) {
       return NextResponse.json(errorResponse('Pengaduan tidak ditemukan'), { status: 404 });
@@ -39,7 +33,7 @@ export async function POST(
 
     const titleText = replyTitle?.trim() || 'Tanggapan Resmi Disnakertrans Kab. Serang';
 
-    // 1. Always save response and status to database so it immediately connects to the tracker
+    // Persist reply and status to DB first
     await updateComplaint(id, {
       admin_reply: replyMessage.trim(),
       admin_reply_title: titleText,
@@ -48,7 +42,7 @@ export async function POST(
       status: status,
     });
 
-    // 2. Try sending notification email if SMTP credentials are provided
+    // Send email if SMTP is configured
     let emailSent = false;
     const emailUser = process.env.EMAIL_USER || 'disnakertrans@serangkab.go.id';
     const emailPass = process.env.EMAIL_PASS || '';

@@ -5,16 +5,12 @@ import { getSession } from '@/lib/auth';
 import { logAction } from '@/lib/services/audit.service';
 import { successResponse } from '@/lib/utils';
 
-/**
- * POST /api/auth/logout
- * Deletes the session from the database and clears the cookie.
- */
+// Clear admin session cookie and DB record
 export async function POST(request: Request) {
   const cookieStore = await cookies();
   const token = cookieStore.get('admin_session')?.value;
 
   if (token) {
-    // Log before deleting session
     const session = await getSession();
     if (session) {
       logAction({

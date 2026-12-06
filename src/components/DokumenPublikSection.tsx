@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { FileText, Download, Eye, X, ExternalLink, ArrowRight, CheckCircle2, ChevronRight, FileCheck, BookOpen, ShieldCheck } from 'lucide-react';
+import { FileText, Download, Eye, X, ExternalLink, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import Link from 'next/link';
@@ -45,7 +45,6 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
   return (
     <section id="dokumen-publik" className="py-16 bg-white dark:bg-[#0B1120] border-t border-gray-100 dark:border-gray-800 scroll-mt-24">
       <div className="container mx-auto px-4 xl:px-12">
-        {/* ── Section Header ── */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-10 gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/10 text-[#D97706] dark:text-[#FBBF24] border border-[#FBBF24]/40 mb-3">
@@ -68,7 +67,7 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
           </Link>
         </div>
 
-        {/* ── Document Cards Grid ── */}
+        {/* Document cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {displayedDocs.map((doc) => (
             <div
@@ -76,7 +75,6 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
               className="bg-white dark:bg-[#1E293B] rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col justify-between group"
             >
               <div>
-                {/* Top Row: Category badge & File size */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className={`text-[9px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${getCategoryBadgeColor(doc.category)}`}>
                     {doc.category}
@@ -86,25 +84,21 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
                   </span>
                 </div>
 
-                {/* Document Title */}
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 leading-snug group-hover:text-[#1E3A8A] dark:group-hover:text-[#93C5FD] transition-colors mb-2">
                   {doc.title}
                 </h3>
 
-                {/* Description */}
                 <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-2 leading-relaxed mb-5">
                   {doc.description || 'Dokumen publik resmi Dinas Tenaga Kerja dan Transmigrasi Kabupaten Serang.'}
                 </p>
               </div>
 
-              {/* Bottom Row: Date & Action Buttons (Lihat & Unduh) */}
               <div className="pt-4 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-gray-400 dark:text-gray-500">
                   {doc.date}
                 </span>
 
                 <div className="flex items-center gap-1.5">
-                  {/* Button 1: Preview without download */}
                   <button
                     onClick={() => setPreviewDoc(doc)}
                     title="Lihat dokumen langsung tanpa download"
@@ -114,7 +108,6 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
                     <span>Lihat</span>
                   </button>
 
-                  {/* Button 2: Direct download */}
                   <a
                     href={doc.file_url}
                     download
@@ -133,7 +126,7 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
         </div>
       </div>
 
-      {/* ── Document Preview Modal (Baca Tanpa Harus Download) ── */}
+      {/* Document preview modal */}
       <AnimatePresence>
         {previewDoc && (
           <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md pt-20 sm:pt-6">
@@ -144,7 +137,6 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
               transition={{ duration: 0.2 }}
               className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] max-h-[850px] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 relative z-10"
             >
-              {/* Modal Header */}
               <div className="px-5 py-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-4 bg-gray-50 dark:bg-[#0F172A] shrink-0">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -186,7 +178,6 @@ export default function DokumenPublikSection({ documents }: DokumenPublikSection
                 </div>
               </div>
 
-              {/* Modal Body: Embedded PDF Viewer with Fallback Helper */}
               <div className="flex-1 bg-gray-100 dark:bg-gray-900 p-2 sm:p-4 overflow-hidden relative flex flex-col">
                 <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl px-4 py-2 mb-2 flex items-center justify-between gap-3 text-xs text-blue-800 dark:text-blue-200 shrink-0">
                   <span className="truncate">

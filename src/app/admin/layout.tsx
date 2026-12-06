@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  Newspaper, MessageSquareWarning, BarChart3, RefreshCw, LogOut, Shield,
+  Newspaper, MessageSquareWarning, BarChart3, LogOut, Shield,
   Menu, X, ChevronRight, Home, Database, TrendingUp, Users, HelpCircle,
-  BookOpen, Layout, Image, FileText, Bot, ClipboardList, Settings,
+  BookOpen, Layout, Image, FileText, Bot, ClipboardList,
   ChevronDown, Building2, Briefcase, CalendarDays, MessageSquare,
 } from "lucide-react";
 

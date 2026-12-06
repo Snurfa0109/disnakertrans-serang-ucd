@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
-  Plus, Trash2, Calendar, Clock, Save, Pencil, X, MapPin, BarChart3, AlertCircle, Check,
+  Plus, Trash2, Calendar, Save, Pencil, MapPin, BarChart3, AlertCircle, Check,
 } from "lucide-react";
 
 interface JadwalItem {
@@ -77,7 +77,7 @@ export default function AdminDataPage() {
 
   useEffect(() => { fetchJadwal(); fetchStats(); }, []);
 
-  // ── Jadwal CRUD ──────────────────────────────────────────
+  // Jadwal CRUD
   const handleAddJadwal = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -122,7 +122,7 @@ export default function AdminDataPage() {
     fetchJadwal();
   };
 
-  // ── Statistik CRUD ───────────────────────────────────────
+  // Statistik CRUD
   const handleSaveStats = async () => {
     setSavingStats(true);
     try {
@@ -187,7 +187,7 @@ export default function AdminDataPage() {
         </div>
       )}
 
-      {/* ─── STATISTIK SECTION ─── */}
+      {/* Statistik */}
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -306,7 +306,7 @@ export default function AdminDataPage() {
         </div>
       </div>
 
-      {/* ─── JADWAL PELATIHAN SECTION ─── */}
+      {/* Jadwal pelatihan */}
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
         <div className="flex items-center justify-between mb-6">
           <div>

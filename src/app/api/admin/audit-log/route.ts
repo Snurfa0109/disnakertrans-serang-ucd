@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSession, getClientIP } from '@/lib/auth';
+import { getSession } from '@/lib/auth';
 import { getAuditLogs } from '@/lib/services/audit.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 

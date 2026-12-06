@@ -10,13 +10,11 @@ import {
   Trash2,
   ExternalLink,
   Upload,
-  Download,
   CheckCircle2,
   AlertCircle,
   X,
   RefreshCw,
   FolderOpen,
-  Calendar,
   Layers,
 } from "lucide-react";
 
@@ -249,7 +247,7 @@ export default function AdminDokumenPage() {
 
   return (
     <div className="space-y-6">
-      {/* ── Page Header ── */}
+      {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-[#1E293B] p-6 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -274,7 +272,7 @@ export default function AdminDokumenPage() {
         </button>
       </div>
 
-      {/* ── Notification Banners ── */}
+      {/* Alerts */}
       {successMessage && (
         <div className="flex items-center gap-2 p-4 bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 rounded-xl text-xs font-semibold">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -282,7 +280,7 @@ export default function AdminDokumenPage() {
         </div>
       )}
 
-      {/* ── Stats Row ── */}
+      {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-[#1E293B] p-4 rounded-2xl border border-gray-100 dark:border-gray-800 flex items-center gap-4">
           <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-[#1E3A8A] dark:text-[#93C5FD]">
@@ -315,7 +313,7 @@ export default function AdminDokumenPage() {
         </div>
       </div>
 
-      {/* ── Search & Filter Controls ── */}
+      {/* Search & Filter */}
       <div className="bg-white dark:bg-[#1E293B] p-4 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -357,7 +355,7 @@ export default function AdminDokumenPage() {
         </div>
       </div>
 
-      {/* ── Document Table ── */}
+      {/* Document table */}
       <div className="bg-white dark:bg-[#1E293B] rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -457,7 +455,7 @@ export default function AdminDokumenPage() {
         </div>
       </div>
 
-      {/* ── Modal Add / Edit Dokumen ── */}
+      {/* Add / Edit modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md overflow-y-auto pt-20 sm:pt-6">
           <div className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl w-full max-w-2xl border border-gray-200 dark:border-gray-700 overflow-hidden my-auto">
@@ -698,7 +696,7 @@ export default function AdminDokumenPage() {
         </div>
       )}
 
-      {/* ── Confirm Delete Modal ── */}
+      {/* Delete confirm modal */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
           <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-gray-200 dark:border-gray-700 text-center">

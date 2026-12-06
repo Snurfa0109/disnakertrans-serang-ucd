@@ -34,12 +34,10 @@ function maskEmail(email?: string): string {
   return `${maskedUser}@${domain}`;
 }
 
-/**
- * GET /api/complaints/track?q=<ticket_or_phone_or_nik>
- */
+// GET /api/complaints/track?q=<ticket|phone|nik>
 export async function GET(request: NextRequest) {
   try {
-    // Rate limit: 30 requests per minute per IP to prevent scraping
+    // Rate limit: 30 req/min per IP
     const rateLimitResult = checkRateLimit(request, {
       prefix: 'complaints_track',
       limit: 30,
@@ -62,7 +60,7 @@ export async function GET(request: NextRequest) {
 
     const items = await trackComplaints(q);
 
-    // Format output with privacy-safe complainant info and parsed timeline
+    // Mask complainant PII and build timeline
     const sanitized = items.map((c: Complaint) => {
       let timeline = [];
       try {
@@ -71,7 +69,7 @@ export async function GET(request: NextRequest) {
         timeline = [];
       }
 
-      // If no stored timeline exists, generate a synthetic one from date + status + admin_reply
+      // Fallback timeline when none stored
       if (!Array.isArray(timeline) || timeline.length === 0) {
         timeline = [
           {

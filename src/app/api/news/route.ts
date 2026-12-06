@@ -3,12 +3,7 @@ import { getNewsList, createNews } from '@/lib/services/news.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 import { getSession } from '@/lib/auth';
 
-/**
- * GET /api/news
- * 
- * Paginated news listing with optional filters.
- * Query params: page, perPage, category, search (alias: q)
- */
+// GET /api/news - paginated news listing
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -34,11 +29,7 @@ export async function GET(request: Request) {
   }
 }
 
-/**
- * POST /api/news
- * 
- * Create a news item manually (admin only).
- */
+// POST /api/news - create news (admin)
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) {

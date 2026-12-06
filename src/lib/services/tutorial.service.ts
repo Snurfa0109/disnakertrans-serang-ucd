@@ -1,6 +1,4 @@
-/**
- * Tutorial Service — CRUD for layanan tutorials/guides.
- */
+// Tutorial CRUD service
 
 import sql from '@/lib/db';
 
@@ -18,7 +16,7 @@ export interface TutorialItem {
   slug: string;
   category: string;
   thumbnail: string | null;
-  steps: string; // JSON string of TutorialStep[]
+  steps: string;
   estimated_duration: string;
   cta_link: string | null;
   cta_text: string;

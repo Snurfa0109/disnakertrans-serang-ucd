@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, CheckCircle2, ArrowRight, ExternalLink, ClipboardList, Users, Building2, Clock } from "lucide-react";
+import { CheckCircle2, ExternalLink, ClipboardList, Building2, Clock } from "lucide-react";
 
 export const metadata = {
     title: "Kartu Kuning (AK-1) | Disnakertrans Serang",
@@ -72,7 +72,7 @@ export default function AK1Page() {
                                 </p>
                             </div>
 
-                            {/* Info boxes */}
+                            {/* Info cards */}
                             <div className="grid grid-cols-2 gap-4 mt-8">
                                 <div className="bg-white dark:bg-[#1E293B] p-5 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
                                     <Clock className="w-5 h-5 text-[#1E3A8A] mb-2" />

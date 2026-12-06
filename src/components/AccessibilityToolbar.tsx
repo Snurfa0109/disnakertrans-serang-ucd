@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Volume2, VolumeX, Eye, ZoomIn, ZoomOut, RotateCcw,
-  Play, Pause, Square, Sparkles, Check, X, Sliders, ChevronUp, ChevronDown
+  Volume2, Eye, ZoomIn, RotateCcw,
+  Play, Pause, Square, X
 } from "lucide-react";
 
 type FontScale = "normal" | "large" | "extra-large";
@@ -19,7 +19,7 @@ export default function AccessibilityToolbar() {
   const [supportedSpeech, setSupportedSpeech] = useState(true);
   const [statusNotice, setStatusNotice] = useState<string>("");
 
-  // Check speech synthesis support and load preferences from localStorage
+  // Init speech support and saved preferences
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -40,13 +40,12 @@ export default function AccessibilityToolbar() {
       }
     } catch {}
 
-    // Listen for custom trigger events from Navbar / Header
+    // Listen to navbar accessibility trigger events
     const handleToggle = () => setIsOpen((prev) => !prev);
     const handleOpen = () => setIsOpen(true);
     window.addEventListener("toggle-accessibility-modal", handleToggle);
     window.addEventListener("open-accessibility-modal", handleOpen);
 
-    // Cleanup speech and listeners on unmount
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -104,13 +103,11 @@ export default function AccessibilityToolbar() {
     showNotice("Pengaturan aksesibilitas dikembalikan ke default");
   };
 
-  // Text-to-Speech logic
   const getReadableText = (): string => {
-    // 1. If user selected any text on screen, read that
+    // Prefer user-selected text if any
     const selection = window.getSelection()?.toString().trim();
     if (selection) return selection;
 
-    // 2. Otherwise extract readable text from main content
     const main = document.querySelector("main") || document.body;
     const headings = Array.from(main.querySelectorAll("h1, h2, h3, p"))
       .map((el) => (el as HTMLElement).innerText?.trim())
@@ -142,7 +139,6 @@ export default function AccessibilityToolbar() {
     utterance.lang = "id-ID";
     utterance.rate = speechRate;
 
-    // Pick Indonesian voice if available
     const voices = window.speechSynthesis.getVoices();
     const indonesianVoice = voices.find(
       (v) => v.lang === "id-ID" || v.lang.startsWith("id") || v.name.toLowerCase().includes("indonesia")
@@ -188,7 +184,7 @@ export default function AccessibilityToolbar() {
 
   return (
     <>
-      {/* FLOATING ACCESSIBILITY BUTTON — Diberi Jarak Bersih di Atas Chatbot (bottom-[98px] / [104px]) */}
+      {/* Floating accessibility button */}
       <motion.button
         type="button"
         initial={{ scale: 0, opacity: 0 }}
@@ -207,13 +203,12 @@ export default function AccessibilityToolbar() {
           ♿
         </span>
 
-        {/* Hover Tooltip (Desktop) */}
         <span className="absolute right-full mr-2.5 px-2.5 py-1 bg-[#0A192F] text-white text-[11px] font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md border border-white/10 hidden sm:inline-block">
           Aksesibilitas
         </span>
       </motion.button>
 
-      {/* ACCESSIBILITY MODAL DIALOG */}
+      {/* Accessibility modal */}
       <AnimatePresence>
         {isOpen && (
           <div
@@ -230,7 +225,6 @@ export default function AccessibilityToolbar() {
               className="bg-white dark:bg-[#0F172A] text-gray-900 dark:text-white rounded-3xl max-w-sm sm:max-w-md w-full shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Header */}
               <div className="p-4 sm:p-5 bg-gradient-to-r from-[#1E3A8A] to-blue-900 text-white flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center font-bold text-sm">
@@ -250,16 +244,14 @@ export default function AccessibilityToolbar() {
                 </button>
               </div>
 
-              {/* Notice Bar */}
               {statusNotice && (
                 <div className="px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 text-[11px] font-semibold text-amber-800 dark:text-amber-300 text-center animate-fade-in">
                   {statusNotice}
                 </div>
               )}
 
-              {/* Tool Controls */}
               <div className="p-5 space-y-5 text-xs">
-                {/* 1. Pengaturan Ukuran Teks */}
+                {/* Font size */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
@@ -307,7 +299,7 @@ export default function AccessibilityToolbar() {
                   </div>
                 </div>
 
-                {/* 2. Mode Kontras Tinggi (High Contrast) */}
+                {/* High contrast */}
                 <div className="space-y-2">
                   <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
                     <Eye className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#93C5FD]" />
@@ -333,7 +325,7 @@ export default function AccessibilityToolbar() {
                   </button>
                 </div>
 
-                {/* 3. Text-to-Speech (Pembaca Suara Bahasa Indonesia) */}
+                {/* Text-to-speech */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-gray-700 dark:text-gray-300 flex items-center gap-1.5">
@@ -386,7 +378,6 @@ export default function AccessibilityToolbar() {
                       )}
                     </div>
 
-                    {/* Kecepatan Suara */}
                     <div className="flex items-center justify-between pt-1 border-t border-gray-200 dark:border-gray-700 text-[10px]">
                       <span className="text-gray-500">Kecepatan:</span>
                       <div className="flex items-center gap-1 font-mono">
@@ -415,7 +406,6 @@ export default function AccessibilityToolbar() {
                   </div>
                 </div>
 
-                {/* Reset button */}
                 <div className="pt-2 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between">
                   <button
                     type="button"

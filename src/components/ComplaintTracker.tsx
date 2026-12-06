@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search, CheckCircle2, Clock, AlertCircle, Shield, FileText,
-  Phone, User, ArrowRight, Copy, Check, Printer, ExternalLink,
-  MessageSquareReply, Calendar, ChevronRight, X, Building2, HelpCircle
+  Phone, User, Copy, Check, Printer,
+  MessageSquareReply, Calendar, X, Building2, HelpCircle, Ticket, CreditCard
 } from "lucide-react";
 
 interface TimelineEvent {
@@ -88,6 +88,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
   const [copiedTicket, setCopiedTicket] = useState<string | null>(null);
   const [receiptModal, setReceiptModal] = useState<TrackedComplaint | null>(null);
   const [mounted, setMounted] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -131,7 +132,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
     }
   }, [query]);
 
-  // Auto-search if URL has ?ticket= or ?q=
+  // Auto-search when URL has ?ticket= or ?q=
   useEffect(() => {
     const param = searchParams.get("ticket") || searchParams.get("q");
     if (param) {
@@ -140,8 +141,23 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
     }
   }, [searchParams, handleSearch]);
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
+  const copyToClipboard = async (text: string) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
     setCopiedTicket(text);
     setTimeout(() => setCopiedTicket(null), 2500);
   };
@@ -152,8 +168,8 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
 
   return (
     <div className="w-full space-y-8">
-      {/* Box Pencarian Utama */}
-      <div className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-6 sm:p-8">
+      {/* Search box */}
+      <div className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 p-4 sm:p-6 md:p-8 overflow-hidden">
         <div className="text-center max-w-2xl mx-auto mb-8">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-[#1E3A8A] dark:text-[#93C5FD] text-xs font-bold uppercase tracking-wider mb-3">
             <Search className="w-3.5 h-3.5" />
@@ -167,7 +183,6 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
           </p>
         </div>
 
-        {/* Input Form */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -175,21 +190,30 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
           }}
           className="max-w-2xl mx-auto"
         >
-          <div className="flex flex-col sm:flex-row gap-2.5 bg-gray-50 dark:bg-[#0F172A] p-2 rounded-2xl border-2 border-gray-200 dark:border-gray-700 focus-within:border-[#1E3A8A] dark:focus-within:border-[#3B82F6] transition-all">
-            <div className="relative flex-1 flex items-center">
-              <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 ml-3 shrink-0" />
+          <div className="flex flex-col md:flex-row gap-2.5 bg-gray-50 dark:bg-[#0F172A] p-2 rounded-2xl border-2 border-gray-200 dark:border-gray-700 focus-within:border-[#1E3A8A] dark:focus-within:border-[#3B82F6] transition-all w-full">
+            <div className="relative flex-1 min-w-0 flex items-center">
+              <Search className="w-5 h-5 text-gray-400 dark:text-gray-500 ml-2.5 sm:ml-3 shrink-0" />
               <input
+                ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Contoh: PKD-00001, 08123456789, atau 360401..."
-                className="w-full bg-transparent px-3 py-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+                placeholder={
+                  filterType === "ticket"
+                    ? "Masukkan Nomor Tiket, contoh: PKD-00001"
+                    : filterType === "phone"
+                    ? "Masukkan No. Telepon / WhatsApp, contoh: 08123456789"
+                    : filterType === "nik"
+                    ? "Masukkan 16 Digit NIK KTP, contoh: 360401..."
+                    : "Contoh: PKD-00001, 08123456789, atau 360401..."
+                }
+                className="w-full min-w-0 bg-transparent px-2.5 sm:px-3 py-3 text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => { setQuery(""); setResults(null); }}
-                  className="p-1 mr-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="p-1 mr-1.5 sm:mr-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 shrink-0 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -199,7 +223,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
             <button
               type="submit"
               disabled={loading}
-              className="bg-[#0A192F] hover:bg-black dark:bg-[#3B82F6] dark:hover:bg-blue-600 text-white font-bold px-6 py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shrink-0 disabled:opacity-60 shadow-md"
+              className="w-full md:w-auto bg-[#0A192F] hover:bg-black dark:bg-[#3B82F6] dark:hover:bg-blue-600 text-white font-bold px-5 sm:px-6 py-3.5 rounded-xl text-sm transition-all flex items-center justify-center gap-2 shrink-0 disabled:opacity-60 shadow-md cursor-pointer"
             >
               {loading ? (
                 <>
@@ -215,18 +239,53 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
             </button>
           </div>
 
-          {/* Quick Filter Hints */}
           <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-[11px] text-gray-500 dark:text-gray-400">
             <span className="font-semibold">Mendukung pencarian via:</span>
-            <span className="inline-flex items-center gap-1 bg-white dark:bg-gray-800 px-2.5 py-1 rounded-full border border-gray-200 dark:border-gray-700">
-              🎫 Nomor Tiket (PKD-00001)
-            </span>
-            <span className="inline-flex items-center gap-1 bg-white dark:bg-gray-800 px-2.5 py-1 rounded-full border border-gray-200 dark:border-gray-700">
-              📱 No. Telepon / WhatsApp
-            </span>
-            <span className="inline-flex items-center gap-1 bg-white dark:bg-gray-800 px-2.5 py-1 rounded-full border border-gray-200 dark:border-gray-700">
-              🪪 NIK KTP (16 Digit)
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType(filterType === "ticket" ? "all" : "ticket");
+                inputRef.current?.focus();
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                filterType === "ticket"
+                  ? "bg-blue-50 text-[#1E3A8A] border-blue-300 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700 font-semibold"
+                  : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700"
+              }`}
+            >
+              <Ticket className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#93C5FD]" />
+              Nomor Tiket (PKD-00001)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType(filterType === "phone" ? "all" : "phone");
+                inputRef.current?.focus();
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                filterType === "phone"
+                  ? "bg-blue-50 text-[#1E3A8A] border-blue-300 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700 font-semibold"
+                  : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700"
+              }`}
+            >
+              <Phone className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#93C5FD]" />
+              No. Telepon / WhatsApp
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFilterType(filterType === "nik" ? "all" : "nik");
+                inputRef.current?.focus();
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer ${
+                filterType === "nik"
+                  ? "bg-blue-50 text-[#1E3A8A] border-blue-300 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700 font-semibold"
+                  : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-blue-700"
+              }`}
+            >
+              <CreditCard className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#93C5FD]" />
+              NIK KTP (16 Digit)
+            </button>
           </div>
 
           {errorMsg && (
@@ -242,7 +301,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
         </form>
       </div>
 
-      {/* Hasil Pelacakan */}
+      {/* Tracking results */}
       <AnimatePresence mode="wait">
         {loading && (
           <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-12 text-center border border-gray-100 dark:border-gray-800">
@@ -307,14 +366,13 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
             {results.map((item) => {
               const statusCfg = STATUS_CONFIG[item.status] || STATUS_CONFIG["Baru"];
               const isReviewed = item.status === "Diproses";
-              const isFinished = item.status === "Selesai" || Boolean(item.admin_reply);
 
               return (
                 <div
                   key={item.id}
                   className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 overflow-hidden"
                 >
-                  {/* Header Kartu */}
+                  {/* Ticket header */}
                   <div className="p-6 sm:p-8 bg-gradient-to-r from-gray-50 to-white dark:from-[#0F172A] dark:to-[#1E293B] border-b border-gray-100 dark:border-gray-800">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="space-y-1">
@@ -362,7 +420,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                         </div>
                       </div>
 
-                      {/* Status Badge & SLA */}
+                      {/* Status badge & SLA */}
                       <div className="flex flex-col sm:items-end justify-between gap-1.5">
                         <span className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold ${statusCfg.badge}`}>
                           {item.status === "Diproses" && (
@@ -385,7 +443,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                   </div>
 
                   <div className="p-6 sm:p-8 space-y-8">
-                    {/* Data Pelapor & Ringkasan Laporan */}
+                    {/* Reporter & complaint details */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50/70 dark:bg-gray-900/40 rounded-xl p-5 border border-gray-100 dark:border-gray-800">
                       <div className="space-y-3">
                         <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
@@ -430,7 +488,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                       </div>
                     </div>
 
-                    {/* SEKSI BALASAN RESMI DISNAKERTRANS (Paling Penting!) */}
+                    {/* Official reply section */}
                     {item.admin_reply ? (
                       <div className="bg-gradient-to-br from-emerald-50 via-green-50/70 to-emerald-100/40 dark:from-emerald-950/40 dark:via-gray-900 dark:to-emerald-900/20 border-2 border-emerald-500/30 rounded-2xl p-6 sm:p-7 relative overflow-hidden shadow-sm">
                         <div className="absolute top-0 right-0 transform translate-x-4 -translate-y-4 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -451,8 +509,9 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                                 </h4>
                               </div>
                               {item.admin_reply_at && (
-                                <span className="text-[11px] text-gray-500 dark:text-gray-400 shrink-0">
-                                  📅 {new Date(item.admin_reply_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+                                <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400 shrink-0">
+                                  <Calendar className="w-3.5 h-3.5" />
+                                  {new Date(item.admin_reply_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
                                 </span>
                               )}
                             </div>
@@ -467,7 +526,10 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                               <span className="flex items-center gap-1 font-medium">
                                 <Building2 className="w-3.5 h-3.5 text-emerald-600" /> Ditanggapi oleh: <strong className="text-gray-700 dark:text-gray-300">{item.admin_reply_by || "Disnakertrans Kab. Serang"}</strong>
                               </span>
-                              <span className="text-emerald-700 dark:text-emerald-400 font-bold">✓ Terverifikasi Resmi</span>
+                              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-bold">
+                                <Check className="w-3.5 h-3.5" />
+                                Terverifikasi Resmi
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -498,7 +560,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                       </div>
                     )}
 
-                    {/* Timeline / Riwayat Tahapan Pengaduan */}
+                    {/* Status timeline */}
                     <div className="space-y-4 pt-2">
                       <h4 className="text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider flex items-center gap-2">
                         <Clock className="w-4 h-4 text-[#1E3A8A] dark:text-[#93C5FD]" />
@@ -509,7 +571,6 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                         {item.timeline && item.timeline.length > 0 ? (
                           item.timeline.map((event, idx) => (
                             <div key={idx} className="relative group">
-                              {/* Dot */}
                               <div className={`absolute -left-6 sm:-left-8 top-1 w-5 h-5 rounded-full border-2 border-white dark:border-[#1E293B] flex items-center justify-center ${
                                 idx === item.timeline.length - 1
                                   ? "bg-emerald-500 ring-4 ring-emerald-100 dark:ring-emerald-950 text-white"
@@ -541,7 +602,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                       </div>
                     </div>
 
-                    {/* Footer Kartu & Tombol Aksi */}
+                    {/* Card footer */}
                     <div className="pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                       <div className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
                         <HelpCircle className="w-4 h-4 text-gray-400" />
@@ -549,13 +610,33 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => copyToClipboard(`${window.location.origin}/pengaduan?tab=tracking&ticket=${item.ticket_number}`)}
-                          className="px-3.5 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-medium transition-colors flex items-center gap-1.5"
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Salin Tautan Tracking</span>
-                        </button>
+                        {(() => {
+                          const trackingUrl = `${mounted ? window.location.origin : ''}/pengaduan?tab=tracking&ticket=${item.ticket_number}`;
+                          const isCopied = copiedTicket === trackingUrl;
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(trackingUrl)}
+                              className={`px-3.5 py-2 rounded-lg font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
+                                isCopied
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'
+                                  : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
+                              }`}
+                            >
+                              {isCopied ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-emerald-500" />
+                                  <span>Tautan Tersalin!</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3.5 h-3.5" />
+                                  <span>Salin Tautan Tracking</span>
+                                </>
+                              )}
+                            </button>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>
@@ -565,7 +646,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
           </motion.div>
         )}
 
-        {/* Empty state bila belum pernah search */}
+        {/* Initial empty state */}
         {!loading && results === null && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
@@ -600,7 +681,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
         )}
       </AnimatePresence>
 
-      {/* MODAL CETAK TANDA TERIMA PENGADUAN DIGITAL (RESMI DISNAKERTRANS) */}
+      {/* Printable digital receipt modal */}
       {mounted && receiptModal && typeof document !== 'undefined' && createPortal(
         <div id="receipt-portal-root">
           <AnimatePresence>
@@ -612,7 +693,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                   exit={{ opacity: 0, scale: 0.95, y: 15 }}
                   className="bg-white text-gray-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-gray-300 flex flex-col max-h-[88vh] sm:max-h-[85vh] overflow-hidden my-auto print:max-h-none print:m-0 print:border-none print:shadow-none print:w-full print:block"
                 >
-                  {/* Receipt Header (Kop Surat Pemkab Serang) */}
+                  {/* Receipt header */}
                   <div className="shrink-0 p-4 sm:p-5 border-b-2 border-gray-800 bg-white relative">
                     <button
                       type="button"
@@ -659,9 +740,8 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                     </div>
                   </div>
 
-                  {/* Receipt Content Body (Scrollable inside modal) */}
+                  {/* Receipt body */}
                   <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-white text-xs print:overflow-visible print:p-2">
-                    {/* Status & Privacy Banner */}
                     <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-gray-50 rounded-lg border border-gray-200">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-gray-600">Status Saat Ini:</span>
@@ -677,7 +757,6 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                       )}
                     </div>
 
-                    {/* Table Details */}
                     <div className="border border-gray-200 rounded-lg overflow-hidden">
                       <table className="w-full text-left border-collapse">
                         <tbody>
@@ -721,7 +800,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                       </table>
                     </div>
 
-                    {/* QR Code & Digital Verification Notice */}
+                    {/* QR verification */}
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 border border-gray-200 rounded-xl bg-gray-50">
                       <div className="flex items-center gap-3">
                         <img
@@ -757,7 +836,7 @@ export default function ComplaintTracker({ initialQuery = "", onSwitchToForm }: 
                     </p>
                   </div>
 
-                  {/* Action Buttons Footer (Always visible, fixed at bottom of modal dialog) */}
+                  {/* Modal footer */}
                   <div className="shrink-0 p-3 sm:p-4 bg-gray-50 border-t border-gray-200 flex items-center justify-between gap-3 print:hidden z-10">
                     <span className="text-[11px] text-gray-500 hidden sm:inline font-mono">
                       No: <strong className="text-gray-800 font-bold">{receiptModal.ticket_number}</strong>

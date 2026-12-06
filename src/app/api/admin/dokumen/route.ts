@@ -9,9 +9,7 @@ import crypto from 'crypto';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * GET /api/admin/dokumen — list documents with search, category, pagination
- */
+// List documents (admin)
 export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json(errorResponse('Unauthorized'), { status: 401 });
@@ -39,20 +37,17 @@ export async function GET(req: NextRequest) {
 
     const whereClause = conditions.join(' AND ');
 
-    // Total count
     const [countRow] = await sql.unsafe(
       `SELECT COUNT(*) AS total FROM dokumen_publik WHERE ${whereClause}`,
       params
     );
     const total = Number(countRow?.total || 0);
 
-    // Items
     const items = await sql.unsafe(
       `SELECT * FROM dokumen_publik WHERE ${whereClause} ORDER BY sort_order ASC, id DESC LIMIT ? OFFSET ?`,
       [...params, perPage, offset]
     );
 
-    // Get all categories & stats
     const catRows = await sql`SELECT DISTINCT category FROM dokumen_publik WHERE category IS NOT NULL AND category != '' ORDER BY category ASC`;
     const [statActive] = await sql`SELECT COUNT(*) AS c FROM dokumen_publik WHERE is_active = 1`;
 
@@ -72,9 +67,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-/**
- * POST /api/admin/dokumen — create new document (supports JSON or FormData upload)
- */
+// Create document (JSON or FormData upload)
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json(errorResponse('Unauthorized'), { status: 401 });
@@ -103,12 +96,12 @@ export async function POST(req: NextRequest) {
       const rawUrl = (formData.get('file_url') as string) || '';
 
       if (file && file.size > 0) {
-        // Validate size (max 25MB)
+        // Max 25MB
         if (file.size > 25 * 1024 * 1024) {
           return NextResponse.json(errorResponse('Ukuran file PDF maksimal 25MB'), { status: 400 });
         }
 
-        // Validate file extension whitelist
+        // Allowed extensions only
         const allowedExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx'];
         const rawExt = file.name.split('.').pop()?.toLowerCase() || '';
         if (!allowedExtensions.includes(rawExt)) {
@@ -131,7 +124,6 @@ export async function POST(req: NextRequest) {
 
         file_url = `/uploads/dokumen/${filename}`;
 
-        // Format file size
         const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
         file_size = file.size >= 1024 * 1024 ? `${sizeMb} MB` : `${Math.round(file.size / 1024)} KB`;
       } else if (rawUrl.trim()) {

@@ -1,17 +1,16 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { RefreshCw, Volume2, ShieldCheck, HelpCircle } from "lucide-react";
+import { RefreshCw, Volume2 } from "lucide-react";
 
 interface VisualCaptchaProps {
   onVerify: (value: string, token: string) => void;
   resetSignal?: number;
 }
 
-// Chars excluding ambiguous ones (no 0/O, 1/l/I)
+// Exclude ambiguous characters (0/O, 1/l/I)
 const CAPTCHA_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
 
-// Simple client-server hash helper for verification
 export function simpleHash(str: string): string {
   let hash = 5381;
   for (let i = 0; i < str.length; i++) {
@@ -27,7 +26,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isRotating, setIsRotating] = useState(false);
 
-  // Generate random 6-character code
   const generateNewCode = useCallback(() => {
     let result = "";
     for (let i = 0; i < 6; i++) {
@@ -36,7 +34,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     return result;
   }, []);
 
-  // Draw security canvas with distortion, lines, and noise
+  // Render captcha canvas with noise and distortion
   const drawCaptcha = useCallback((currentCode: string) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -46,7 +44,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     const width = canvas.width;
     const height = canvas.height;
 
-    // 1. Background with subtle gradient
+    // Background gradient
     const gradient = ctx.createLinearGradient(0, 0, width, height);
     gradient.addColorStop(0, "#F8FAFC");
     gradient.addColorStop(0.5, "#EEF2F6");
@@ -54,7 +52,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
 
-    // 2. Random background noise dots
+    // Noise dots
     for (let i = 0; i < 70; i++) {
       ctx.beginPath();
       ctx.arc(
@@ -70,7 +68,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
       ctx.fill();
     }
 
-    // 3. Curved strike-through Bezier lines
+    // Bezier distraction lines
     const lineColors = ["#94A3B8", "#64748B", "#CBD5E1", "#3B82F6", "#F59E0B"];
     for (let i = 0; i < 4; i++) {
       ctx.beginPath();
@@ -88,7 +86,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
       ctx.stroke();
     }
 
-    // 4. Render distorted characters
+    // Distorted characters
     const textColors = [
       "#0A192F",
       "#1E3A8A",
@@ -118,7 +116,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      // Shadow for 3D depth
       ctx.shadowColor = "rgba(0,0,0,0.25)";
       ctx.shadowBlur = 3;
       ctx.shadowOffsetX = 1;
@@ -128,7 +125,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
       ctx.restore();
     }
 
-    // 5. Grid overlay dots for anti-OCR pattern
+    // Grid lines
     ctx.strokeStyle = "rgba(100, 116, 139, 0.15)";
     ctx.lineWidth = 0.5;
     for (let x = 0; x < width; x += 16) {
@@ -144,7 +141,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     onVerifyRef.current = onVerify;
   }, [onVerify]);
 
-  // Refresh captcha
   const refresh = useCallback(() => {
     setIsRotating(true);
     const newCode = generateNewCode();
@@ -152,7 +148,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     setUserInput("");
     drawCaptcha(newCode);
 
-    // Create verification token
     const token = btoa(
       JSON.stringify({
         h: simpleHash(newCode.toLowerCase()),
@@ -164,20 +159,17 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     setTimeout(() => setIsRotating(false), 500);
   }, [generateNewCode, drawCaptcha]);
 
-  // Initial draw once on mount
   useEffect(() => {
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Reset when signal changes
   useEffect(() => {
     if (resetSignal !== undefined && resetSignal > 0) {
       refresh();
     }
   }, [resetSignal, refresh]);
 
-  // Handle user typing
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setUserInput(val);
@@ -191,7 +183,7 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
     onVerify(val, token);
   };
 
-  // Text-to-speech audio reader
+  // Audio reader
   const handleSpeak = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     setIsSpeaking(true);
@@ -212,7 +204,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
 
   return (
     <div className="space-y-3">
-      {/* Visual Canvas Box */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative rounded-xl overflow-hidden border-2 border-gray-300 dark:border-gray-600 shadow-inner bg-white select-none">
           <canvas
@@ -225,7 +216,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
           />
         </div>
 
-        {/* Action buttons (Refresh & Audio) */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -247,7 +237,6 @@ export default function VisualCaptcha({ onVerify, resetSignal }: VisualCaptchaPr
         </div>
       </div>
 
-      {/* Input box */}
       <div className="flex items-center gap-3">
         <div className="relative w-48">
           <input

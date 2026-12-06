@@ -1,8 +1,4 @@
-/**
- * Live Chat Service — Disnakertrans Kabupaten Serang
- * Real-time citizen support desk with working hours intelligence,
- * session management, and admin dispatcher.
- */
+// Live chat session and message service
 
 import sql from '@/lib/db';
 
@@ -44,19 +40,14 @@ export interface OfficeHoursStatus {
   };
 }
 
-/**
- * Check if Disnakertrans Service Desk is currently open (WIB / UTC+7).
- * Senin – Kamis: 08:00 – 16:00 WIB
- * Jumat: 08:00 – 16:30 WIB
- * Sabtu & Minggu: Tutup
- */
+// Check service desk office hours (WIB / UTC+7)
 export function getOfficeHoursStatus(): OfficeHoursStatus {
-  // Get current time in Jakarta timezone (UTC+7)
+  // Current time in WIB (UTC+7)
   const now = new Date();
   const utc = now.getTime() + now.getTimezoneOffset() * 60000;
   const wibTime = new Date(utc + 7 * 3600000);
 
-  const day = wibTime.getDay(); // 0 = Sunday, 1 = Monday, ..., 5 = Friday, 6 = Saturday
+  const day = wibTime.getDay();
   const hours = wibTime.getHours();
   const minutes = wibTime.getMinutes();
   const totalMinutes = hours * 60 + minutes;
@@ -68,7 +59,7 @@ export function getOfficeHoursStatus(): OfficeHoursStatus {
   let badgeColor = 'amber';
   let nextOpenText = 'Layanan dibuka kembali besok pukul 08:00 WIB';
 
-  // Senin (1) s/d Kamis (4): 08:00 (480) - 16:00 (960)
+  // Mon-Thu: 08:00-16:00 WIB
   if (day >= 1 && day <= 4) {
     if (totalMinutes >= 480 && totalMinutes <= 960) {
       isOpen = true;
@@ -81,7 +72,7 @@ export function getOfficeHoursStatus(): OfficeHoursStatus {
       nextOpenText = day === 4 ? 'Layanan dibuka kembali besok Jumat pukul 08:00 WIB' : 'Layanan dibuka kembali besok pukul 08:00 WIB';
     }
   } 
-  // Jumat (5): 08:00 (480) - 16:30 (990)
+  // Fri: 08:00-16:30 WIB
   else if (day === 5) {
     if (totalMinutes >= 480 && totalMinutes <= 990) {
       isOpen = true;
@@ -94,7 +85,7 @@ export function getOfficeHoursStatus(): OfficeHoursStatus {
       nextOpenText = 'Layanan dibuka kembali hari Senin pukul 08:00 WIB';
     }
   }
-  // Sabtu (6) & Minggu (0): Libur akhir pekan
+  // Weekend: closed
   else {
     statusText = 'Libur Akhir Pekan (Offline)';
     badgeColor = 'gray';
@@ -115,9 +106,7 @@ export function getOfficeHoursStatus(): OfficeHoursStatus {
   };
 }
 
-/**
- * Create a new citizen live chat session.
- */
+// Create new live chat session with welcome message
 export async function createSession(data: {
   citizen_name: string;
   citizen_contact?: string;
@@ -130,7 +119,7 @@ export async function createSession(data: {
   const citizenContact = data.citizen_contact?.trim() || '';
   const initialMessage = data.initial_message.trim();
 
-  // Ensure tables exist
+  // Ensure livechat tables exist
   try {
     await sql`
       CREATE TABLE IF NOT EXISTS livechat_sessions (
@@ -163,19 +152,17 @@ export async function createSession(data: {
     console.error('[LiveChat Service] Table check error:', err);
   }
 
-  // Insert session
   await sql`
     INSERT INTO livechat_sessions (session_id, citizen_name, citizen_contact, topic, status)
     VALUES (${sessionId}, ${citizenName}, ${citizenContact}, ${topic}, 'waiting')
   `;
 
-  // Insert initial citizen message
   await sql`
     INSERT INTO livechat_messages (session_id, sender_type, sender_name, message)
     VALUES (${sessionId}, 'citizen', ${citizenName}, ${initialMessage})
   `;
 
-  // Insert automated welcome / system response
+  // Auto-reply based on office hours
   const hours = getOfficeHoursStatus();
   let systemMsg = '';
   if (hours.isOpen) {
@@ -198,18 +185,12 @@ export async function createSession(data: {
   };
 }
 
-/**
- * Get session details by sessionId.
- */
 export async function getSession(sessionId: string): Promise<LiveChatSession | null> {
   const rows = await sql`SELECT * FROM livechat_sessions WHERE session_id = ${sessionId}`;
   if (!rows || rows.length === 0) return null;
   return rows[0] as LiveChatSession;
 }
 
-/**
- * Get all messages for a session, optionally only those after a given ID.
- */
 export async function getMessages(sessionId: string, afterId: number = 0): Promise<LiveChatMessage[]> {
   if (afterId > 0) {
     const rows = await sql`
@@ -228,9 +209,7 @@ export async function getMessages(sessionId: string, afterId: number = 0): Promi
   return rows as LiveChatMessage[];
 }
 
-/**
- * Send a message into a session.
- */
+// Save message and update session status
 export async function sendMessage(data: {
   sessionId: string;
   senderType: 'citizen' | 'petugas' | 'system';
@@ -244,7 +223,6 @@ export async function sendMessage(data: {
     VALUES (${sessionId}, ${senderType}, ${senderName}, ${message})
   `;
 
-  // Update session status and timestamp
   if (senderType === 'petugas') {
     await sql`
       UPDATE livechat_sessions 
@@ -267,9 +245,6 @@ export async function sendMessage(data: {
   return rows[0] as LiveChatMessage;
 }
 
-/**
- * Close session with optional rating and feedback.
- */
 export async function closeSession(sessionId: string, rating?: number, feedback?: string): Promise<boolean> {
   await sql`
     UPDATE livechat_sessions 
@@ -285,9 +260,6 @@ export async function closeSession(sessionId: string, rating?: number, feedback?
   return true;
 }
 
-/**
- * Assign a session to a specific petugas.
- */
 export async function assignSession(sessionId: string, petugasName: string): Promise<boolean> {
   await sql`
     UPDATE livechat_sessions 
@@ -297,9 +269,7 @@ export async function assignSession(sessionId: string, petugasName: string): Pro
   return true;
 }
 
-/**
- * Get all sessions for Admin livechat console with unread counts and last message.
- */
+// List sessions for admin desk with summary counts
 export async function getAdminSessions(filters?: {
   status?: string;
   search?: string;
@@ -337,7 +307,6 @@ export async function getAdminSessions(filters?: {
     const rows: any = await (sql as any).unsafe(query, params);
     const sessions = Array.isArray(rows) ? rows : [];
 
-    // Count badges
     const countRows: any = await (sql as any).unsafe(`
       SELECT 
         COALESCE(SUM(CASE WHEN status = 'waiting' THEN 1 ELSE 0 END), 0) AS waiting_count,

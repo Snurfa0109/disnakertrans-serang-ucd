@@ -4,7 +4,7 @@ import { getSession } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/admin/events — list all (admin only)
+// List events (admin)
 export async function GET(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST /api/admin/events — create
+// Create event (admin)
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });

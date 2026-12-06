@@ -13,9 +13,7 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-/**
- * PATCH /api/admin/dokumen/[id] — update existing document
- */
+// Update document (admin)
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
   const session = await getSession();
   if (!session) return NextResponse.json(errorResponse('Unauthorized'), { status: 401 });
@@ -60,7 +58,6 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
           return NextResponse.json(errorResponse('Ukuran file PDF maksimal 25MB'), { status: 400 });
         }
 
-        const ext = file.name.split('.').pop() || 'pdf';
         const unique = crypto.randomBytes(8).toString('hex');
         const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_').toLowerCase();
         const filename = `doc_${unique}_${safeName}`;
@@ -115,9 +112,7 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   }
 }
 
-/**
- * DELETE /api/admin/dokumen/[id] — delete document
- */
+// Delete document (admin)
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
   const session = await getSession();
   if (!session) return NextResponse.json(errorResponse('Unauthorized'), { status: 401 });

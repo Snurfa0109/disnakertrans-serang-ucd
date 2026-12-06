@@ -36,7 +36,7 @@ export async function PUT(request: Request) {
 
   try {
     const body = await request.json();
-    const { items } = body; // array of { id, label, value, description }
+    const { items } = body;
 
     if (!Array.isArray(items)) {
       return NextResponse.json({ success: false, error: 'Items must be an array' }, { status: 400 });

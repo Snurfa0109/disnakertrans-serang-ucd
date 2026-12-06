@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { 
-  MessageSquare, Send, User, Search, RefreshCw, CheckCircle2, 
-  Clock, AlertCircle, Shield, Volume2, VolumeX, Sparkles, 
-  CornerDownLeft, Building2, UserCheck, Star
+import {
+  MessageSquare, Send, Search, RefreshCw,
+  Volume2, VolumeX, UserCheck, Star
 } from "lucide-react";
 import clsx from "clsx";
 
@@ -110,7 +109,7 @@ export default function AdminLiveChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const lastMessageIdRef = useRef<number>(0);
 
-  // 1. Fetch Session List
+  // Fetch session list
   const fetchSessions = async (showLoading = false) => {
     if (showLoading) setIsLoadingList(true);
     try {
@@ -125,7 +124,7 @@ export default function AdminLiveChatPage() {
         setTotalCount(data.totalCount || 0);
         if (data.currentUser) setCurrentUser(data.currentUser);
 
-        // Auto select first session if none selected and on desktop
+        // Auto-select first session
         if (!selectedSessionId && data.sessions && data.sessions.length > 0) {
           setSelectedSessionId(data.sessions[0].session_id);
         }
@@ -137,7 +136,7 @@ export default function AdminLiveChatPage() {
     }
   };
 
-  // 2. Fetch Active Session Detail & Messages
+  // Fetch active session messages
   const fetchActiveMessages = async (sessionId: string, isPoll = false) => {
     if (!isPoll) setIsLoadingMessages(true);
     try {
@@ -148,7 +147,7 @@ export default function AdminLiveChatPage() {
         setSelectedSession(data.session);
         const newMsgs = data.messages || [];
         
-        // Check for new incoming message from citizen
+        // Notify on new citizen message
         if (isPoll && newMsgs.length > messages.length) {
           const lastMsg = newMsgs[newMsgs.length - 1];
           if (lastMsg.sender_type === "citizen" && soundEnabled) {
@@ -197,7 +196,7 @@ export default function AdminLiveChatPage() {
     return () => clearInterval(interval);
   }, [selectedSessionId, statusFilter, searchQuery, messages.length, soundEnabled]);
 
-  // Handle Send Reply as Petugas
+  // Send reply
   const handleSendReply = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!replyText.trim() || !selectedSessionId || isSending) return;
@@ -227,7 +226,7 @@ export default function AdminLiveChatPage() {
     }
   };
 
-  // Handle Session Actions: assign, close, reopen
+  // Session actions (assign, close, reopen)
   const handleSessionAction = async (action: 'assign' | 'close' | 'reopen') => {
     if (!selectedSessionId) return;
 
@@ -301,10 +300,10 @@ export default function AdminLiveChatPage() {
         </div>
       </div>
 
-      {/* Main Two-Pane Chat Desk */}
+      {/* Chat desk */}
       <div className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[700px] h-[calc(100vh-220px)]">
         
-        {/* LEFT PANE: QUEUE / SESSIONS LIST (Cols 4) */}
+        {/* Sessions list */}
         <div className="lg:col-span-5 xl:col-span-4 border-r border-gray-200 dark:border-gray-700 flex flex-col h-full bg-slate-50/50 dark:bg-[#0F172A]/50">
           
           {/* Search Box */}
@@ -439,7 +438,7 @@ export default function AdminLiveChatPage() {
           </div>
         </div>
 
-        {/* RIGHT PANE: ACTIVE CHAT CONSOLE (Cols 7 or 8) */}
+        {/* Active chat */}
         <div className="lg:col-span-7 xl:col-span-8 flex flex-col h-full bg-white dark:bg-[#1E293B]">
           {selectedSession ? (
             <>
@@ -507,7 +506,7 @@ export default function AdminLiveChatPage() {
                 </div>
               </div>
 
-              {/* Citizen Rating Review Banner if present */}
+              {/* Citizen rating */}
               {selectedSession.rating && (
                 <div className="bg-amber-50/70 dark:bg-amber-950/30 border-b border-amber-200/80 px-5 py-2 flex items-center justify-between text-xs text-amber-900 dark:text-amber-200">
                   <div className="flex items-center gap-2">
@@ -579,7 +578,7 @@ export default function AdminLiveChatPage() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Template Quick Answers Dropdown */}
+              {/* Quick reply templates */}
               <div className="px-4 py-2 bg-gray-50 dark:bg-[#0F172A] border-t border-gray-100 dark:border-gray-800 flex items-center gap-2 overflow-x-auto shrink-0" style={{ scrollbarWidth: 'none' }}>
                 <span className="text-[11px] font-bold text-gray-400 shrink-0">Template Balasan Cepat:</span>
                 {TEMPLATES.map((tpl, idx) => (

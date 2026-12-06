@@ -56,12 +56,10 @@ export default async function Home() {
   }
 
   const [
-    heroTitle,
     heroSubtitle,
     heroCtaText,
     heroCtaLink,
   ] = await Promise.all([
-    getSiteContentByKey('hero_title'),
     getSiteContentByKey('hero_subtitle'),
     getSiteContentByKey('hero_cta_text'),
     getSiteContentByKey('hero_cta_link'),
@@ -78,7 +76,6 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col w-full pb-0 bg-[#F8FAFC] dark:bg-[#0B1120]">
-      {/* Citizen-Centric Smart Search Hero Section & Komitmen Pimpinan */}
       <HeroSection
         heroSubtitle={heroSubtitle}
         heroCtaText={heroCtaText}
@@ -117,7 +114,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Agenda & Peluang Ketenagakerjaan Terkini (UCD Task-Oriented Hub) */}
       <section className="py-14 md:py-20 bg-[#0A192F] text-white border-t border-b border-white/10">
         <div className="container mx-auto px-4 xl:px-12">
           <PeluangSummary

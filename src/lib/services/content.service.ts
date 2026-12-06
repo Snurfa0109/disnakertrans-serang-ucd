@@ -1,6 +1,4 @@
-/**
- * Content Service — manages site CMS key-value store.
- */
+// Site CMS key-value content service
 
 import sql from '@/lib/db';
 
@@ -47,7 +45,6 @@ export async function setSiteContent(key: string, value: string, updatedBy?: num
 }
 
 export async function bulkSetSiteContent(items: { key: string; value: string }[], updatedBy?: number): Promise<void> {
-  // Run as sequential updates
   for (const row of items) {
     await sql`
       UPDATE site_content

@@ -1,7 +1,4 @@
-/**
- * Automated System & Feature Health-Check Suite
- * Tests all key features, database endpoints, visitor tracker, auth, and pengaduan.
- */
+// Automated E2E health-check suite
 
 const BASE_URL = process.env.TEST_URL || 'http://localhost:3000';
 
@@ -27,7 +24,7 @@ async function runAllTests() {
   console.log(`🌐 Target: ${BASE_URL}`);
   console.log('====================================================\n');
 
-  // 1. Homepage & Public Pages
+  // Public pages
   await test('1. GET / (Homepage HTML)', async () => {
     const res = await fetch(`${BASE_URL}/`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -57,7 +54,7 @@ async function runAllTests() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
   });
 
-  // 2. Core API Endpoints
+  // Core API endpoints
   await test('6. API: GET /api/statistik (Data UMK & Indikator)', async () => {
     const res = await fetch(`${BASE_URL}/api/statistik`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -82,7 +79,7 @@ async function runAllTests() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
   });
 
-  // 3. Visitor Tracking System
+  // Visitor tracking
   await test('10. API: POST /api/visitors (Visitor Tracking Increment)', async () => {
     const sessionId = 'test-session-' + Date.now();
     const res = await fetch(`${BASE_URL}/api/visitors`, {
@@ -110,7 +107,7 @@ async function runAllTests() {
     if (typeof data.total !== 'number') throw new Error('Invalid total counter');
   });
 
-  // 4. Pengaduan & Tracking System
+  // Pengaduan & tracking
   await test('12. API: POST /api/pengaduan (Formulir Pengaduan Submit & Ticket Generation)', async () => {
     const res = await fetch(`${BASE_URL}/api/pengaduan`, {
       method: 'POST',
@@ -133,7 +130,7 @@ async function runAllTests() {
     }
   });
 
-  // 5. Admin Authentication
+  // Admin auth
   await test('13. API: POST /api/auth/login (Admin Login Authentication)', async () => {
     const res = await fetch(`${BASE_URL}/api/auth/login`, {
       method: 'POST',
@@ -143,7 +140,6 @@ async function runAllTests() {
         password: 'SuperAdmin123!'
       })
     });
-    // If login succeeds or user not yet in table, we check response
     if (res.ok) {
       const data = await res.json();
       if (!data.data?.user && !data.user) throw new Error('Missing user payload');

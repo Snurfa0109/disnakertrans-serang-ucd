@@ -9,12 +9,7 @@ import { checkRateLimit, createRateLimitResponse } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * GET /api/complaints
- * 
- * List complaints with optional status filter and pagination.
- * Query params: status (pending|processed), page, perPage
- */
+// GET /api/complaints - list complaints with pagination
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -56,11 +51,7 @@ export async function GET(request: Request) {
   }
 }
 
-/**
- * POST /api/complaints
- * 
- * Submit a new complaint. Sends email notifications.
- */
+// POST /api/complaints - submit complaint and send notifications
 function simpleHash(str: string): string {
   let hash = 5381;
   for (let i = 0; i < str.length; i++) {
@@ -73,19 +64,19 @@ function verifyVisualCaptcha(input?: string, token?: string): boolean {
   if (!input || !token) return false;
   try {
     const payload = JSON.parse(Buffer.from(token, 'base64').toString('utf8'));
-    // Valid for 10 minutes
+    // Valid 10 minutes
     if (Date.now() - payload.t > 10 * 60 * 1000) return false;
     const expectedHash = payload.h;
     const actualHash = simpleHash(input.trim().toLowerCase());
     return expectedHash === actualHash;
-  } catch (err) {
+  } catch {
     return false;
   }
 }
 
 export async function POST(request: Request) {
   try {
-    // Rate Limiting: max 5 complaints per 10 minutes per IP
+    // Rate limit: 5 per 10 mins per IP
     const rateLimitResult = checkRateLimit(request, {
       prefix: 'complaints_submit',
       limit: 5,
@@ -99,7 +90,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { name, email, phone, nik, subject, message, type, attachments, is_confidential, captchaInput, captchaToken } = body;
 
-    // Validation
+    // Validate fields
     if (!name || !name.trim()) {
       return NextResponse.json(errorResponse('Nama lengkap harus diisi'), { status: 400 });
     }
@@ -113,7 +104,7 @@ export async function POST(request: Request) {
       return NextResponse.json(errorResponse('Isi laporan harus diisi'), { status: 400 });
     }
 
-    // Validate Visual CAPTCHA
+    // Verify visual CAPTCHA
     if (!captchaInput || !captchaToken) {
       return NextResponse.json(errorResponse('Kode keamanan CAPTCHA wajib diisi'), { status: 400 });
     }
@@ -121,10 +112,8 @@ export async function POST(request: Request) {
       return NextResponse.json(errorResponse('Kode keamanan CAPTCHA tidak cocok atau telah kedaluwarsa. Silakan periksa kembali.'), { status: 400 });
     }
 
-    // Validate type if provided
     const complaintType = type && ['umum', 'hubungan_industrial'].includes(type) ? type : 'umum';
 
-    // Create complaint in database
     const { id, ticketNumber } = await createComplaint({
       name: name.trim(),
       email: email.trim(),
@@ -137,7 +126,7 @@ export async function POST(request: Request) {
       is_confidential: Boolean(is_confidential),
     });
 
-    // Send email notifications (non-blocking — don't fail the request)
+    // Send email asynchronously (non-blocking)
     sendEmailNotifications({
       id,
       ticketNumber,
@@ -178,10 +167,7 @@ export async function POST(request: Request) {
   }
 }
 
-/**
- * Send email notifications for a new complaint.
- * Runs asynchronously — errors are logged but don't fail the API response.
- */
+// Async email notification helper
 async function sendEmailNotifications(data: {
   id: number;
   ticketNumber: string;
@@ -207,7 +193,7 @@ async function sendEmailNotifications(data: {
 
   const timestamp = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
 
-  // Email to admin (Disnakertrans)
+  // Admin email
   await transporter.sendMail({
     from: `"Pengaduan Online Disnakertrans" <${emailUser}>`,
     to: process.env.ADMIN_EMAIL || 'disnakertrans@serangkab.go.id',
@@ -232,7 +218,7 @@ async function sendEmailNotifications(data: {
     `,
   });
 
-  // Confirmation email to the complainant
+  // Complainant confirmation email
   await transporter.sendMail({
     from: `"Disnakertrans Kab. Serang" <${emailUser}>`,
     to: data.email,

@@ -1,6 +1,4 @@
-/**
- * Audit Log Service — records admin actions for traceability.
- */
+// Audit log service
 
 import sql from '@/lib/db';
 

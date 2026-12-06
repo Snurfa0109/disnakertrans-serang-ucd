@@ -3,10 +3,10 @@
 import { useState, useRef, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, MapPin, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Search } from 'lucide-react';
 import { kecamatanData, KABUPATEN_SERANG_INFO } from './kecamatanMapData';
 
-// Dynamic import Leaflet client component with SSR disabled
+// Load Leaflet client-side only
 const LeafletMapInner = dynamic(() => import('./LeafletMapInner'), {
   ssr: false,
   loading: () => (
@@ -22,7 +22,6 @@ export default function KecamatanMap() {
   const [desaSearch, setDesaSearch] = useState('');
   const tabsScrollRef = useRef<HTMLDivElement>(null);
 
-  // Sorted kecamatans for navigation tabs
   const sortedKecamatans = useMemo(() => {
     return [...kecamatanData].sort((a, b) => a.name.localeCompare(b.name));
   }, []);
@@ -44,7 +43,6 @@ export default function KecamatanMap() {
     }
   };
 
-  // Filtered desas for the selected kecamatan
   const filteredDesas = useMemo(() => {
     if (!selectedKecamatan) return [];
     if (!desaSearch.trim()) return selectedKecamatan.desa;
@@ -55,7 +53,7 @@ export default function KecamatanMap() {
 
   return (
     <div className="w-full">
-      {/* Top Section Header - Exact layout matching user's reference image */}
+      {/* Section header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <span className="text-xs font-extrabold tracking-wider uppercase text-[#0b5c7e] dark:text-[#38bdf8]">
@@ -80,11 +78,10 @@ export default function KecamatanMap() {
         </Link>
       </div>
 
-      {/* Main Card Container */}
+      {/* Map & detail panel */}
       <div className="bg-white dark:bg-[#1E293B] rounded-2xl md:rounded-3xl border border-gray-200/90 dark:border-gray-700/80 shadow-md p-4 sm:p-6 md:p-7 transition-all relative isolate z-0">
-        {/* Horizontal Navigation Filter Tabs (Pills) */}
+        {/* Kecamatan tabs */}
         <div className="relative mb-5 flex items-center">
-          {/* Scroll Left Button */}
           <button
             onClick={() => scrollTabs('left')}
             aria-label="Scroll tabs left"
@@ -93,13 +90,11 @@ export default function KecamatanMap() {
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          {/* Scrollable Tabs Wrapper */}
           <div
             ref={tabsScrollRef}
             className="flex items-center gap-2 overflow-x-auto py-1 scroll-smooth no-scrollbar"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            {/* 1. All Kabupaten Serang Tab */}
             <button
               onClick={() => handleSelectTab(null)}
               className={`px-4 py-2 rounded-lg text-xs md:text-sm font-bold tracking-tight whitespace-nowrap transition-all duration-200 border ${
@@ -111,7 +106,6 @@ export default function KecamatanMap() {
               Kabupaten Serang
             </button>
 
-            {/* 2. All 29 Kecamatan Tabs */}
             {sortedKecamatans.map((k) => {
               const isActive = selectedId === k.id;
               return (
@@ -130,7 +124,6 @@ export default function KecamatanMap() {
             })}
           </div>
 
-          {/* Scroll Right Button */}
           <button
             onClick={() => scrollTabs('right')}
             aria-label="Scroll tabs right"
@@ -140,9 +133,8 @@ export default function KecamatanMap() {
           </button>
         </div>
 
-        {/* Content Layout: Map Left + Info Panel Right */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* LEFT: Leaflet Map Container (lg: 7 cols, xl: 8 cols) */}
+          {/* Map */}
           <div className="lg:col-span-7 xl:col-span-8 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-inner relative flex flex-col">
             <LeafletMapInner
               selectedId={selectedId}
@@ -150,10 +142,9 @@ export default function KecamatanMap() {
             />
           </div>
 
-          {/* RIGHT: Detail Information Panel (lg: 5 cols, xl: 4 cols) */}
+          {/* Info panel */}
           <div className="lg:col-span-5 xl:col-span-4 bg-gray-50/70 dark:bg-[#0F172A]/70 rounded-xl border border-gray-200/80 dark:border-gray-700 p-5 md:p-6 flex flex-col justify-between">
             <div>
-              {/* Header Badge & Name */}
               <div className="mb-4">
                 <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0b5c7e] dark:text-[#38bdf8] block">
                   WILAYAH TERPILIH
@@ -166,12 +157,10 @@ export default function KecamatanMap() {
                 </p>
               </div>
 
-              {/* Horizontal Divider */}
               <div className="w-full h-px bg-gray-200 dark:bg-gray-700 my-5" />
 
-              {/* 4-Stat Box Grid - Matching screenshot format */}
+              {/* Stats grid */}
               <div className="grid grid-cols-2 gap-4">
-                {/* 1. Penduduk */}
                 <div className="bg-white dark:bg-[#1E293B] p-3.5 rounded-xl border border-gray-200/70 dark:border-gray-700/70 shadow-sm">
                   <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Jumlah Penduduk</p>
                   <p className="text-xl md:text-2xl font-black text-gray-900 dark:text-white mt-1">
@@ -180,7 +169,6 @@ export default function KecamatanMap() {
                   <p className="text-[10px] text-gray-400 font-medium mt-0.5">Semester I 2026</p>
                 </div>
 
-                {/* 2. Kelurahan / Desa */}
                 <div className="bg-white dark:bg-[#1E293B] p-3.5 rounded-xl border border-gray-200/70 dark:border-gray-700/70 shadow-sm">
                   <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Kelurahan / Desa</p>
                   <p className="text-xl md:text-2xl font-black text-gray-900 dark:text-white mt-1">
@@ -189,7 +177,6 @@ export default function KecamatanMap() {
                   <p className="text-[10px] text-gray-400 font-medium mt-0.5">Wilayah Desa Terdaftar</p>
                 </div>
 
-                {/* 3. Luas Wilayah */}
                 <div className="bg-white dark:bg-[#1E293B] p-3.5 rounded-xl border border-gray-200/70 dark:border-gray-700/70 shadow-sm">
                   <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Luas Wilayah</p>
                   <p className="text-lg md:text-xl font-black text-gray-900 dark:text-white mt-1">
@@ -198,7 +185,6 @@ export default function KecamatanMap() {
                   <p className="text-[10px] text-gray-400 font-medium mt-0.5">Geospasial BIG</p>
                 </div>
 
-                {/* 4. Kecamatan / Sektor */}
                 <div className="bg-white dark:bg-[#1E293B] p-3.5 rounded-xl border border-gray-200/70 dark:border-gray-700/70 shadow-sm">
                   <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
                     {selectedKecamatan ? 'Sektor Utama' : 'Kecamatan'}
@@ -212,7 +198,7 @@ export default function KecamatanMap() {
                 </div>
               </div>
 
-              {/* Desa List (When a kecamatan is selected) */}
+              {/* Desa list */}
               {selectedKecamatan && (
                 <div className="mt-5 pt-4 border-t border-gray-200 dark:border-gray-700">
                   <div className="flex items-center justify-between mb-2">
@@ -249,7 +235,6 @@ export default function KecamatanMap() {
               )}
             </div>
 
-            {/* Panel Footer Information */}
             <div className="mt-6 pt-4 border-t border-gray-200/80 dark:border-gray-700/80 flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
               <span>Data: <strong>BPS & Disnakertrans</strong></span>
               <a

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { FileText, ArrowLeft, ShieldCheck, Download, ExternalLink, ChevronRight } from 'lucide-react';
+import { FileText, ChevronRight } from 'lucide-react';
 import sql from '@/lib/db';
 import DokumenExplorer from '@/components/DokumenExplorer';
 import { DokumenItem } from '@/components/DokumenPublikSection';
@@ -41,7 +41,6 @@ export default async function DokumenPage() {
 
         <div className="container mx-auto px-4 xl:px-12 relative z-10">
           <div className="max-w-3xl">
-            {/* Breadcrumb navigation */}
             <div className="flex items-center gap-1.5 text-[10px] sm:text-xs font-semibold text-white/60 mb-2.5 sm:mb-3">
               <Link href="/" className="hover:text-white transition-colors">
                 Beranda

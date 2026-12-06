@@ -5,8 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { 
     Search, Menu, X, ArrowRight, FileText, Briefcase, MapPin, 
     Users, Scale, GraduationCap, Building2, Megaphone,
-    Calendar, Sparkles, Newspaper, ExternalLink, Loader2,
-    Mic, MicOff, HelpCircle, Phone, MessageSquare
+    Calendar, Sparkles, Newspaper, Loader2,
+    Mic, HelpCircle, Phone, MessageSquare
 } from "lucide-react";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import clsx from "clsx";
@@ -31,7 +31,7 @@ interface SearchItem {
 }
 
 const searchableItems: SearchItem[] = [
-    // Lacak Status Pengaduan
+    // Tracking & pengaduan
     { 
         title: "Lacak Status Pengaduan & Surat", 
         description: "Pantau perkembangan dan balasan resmi pengaduan Anda menggunakan Nomor Tiket, No HP/WhatsApp, atau NIK", 
@@ -40,7 +40,7 @@ const searchableItems: SearchItem[] = [
         icon: Search, 
         tags: ["lacak", "tracking", "status", "cek status", "pengaduan", "surat", "tiket", "nomor tiket", "nomor telepon", "nik", "balasan", "pantau"] 
     },
-    // Peluang & Agenda (Utama)
+    // Peluang & agenda
     { 
         title: "Peluang & Agenda Ketenagakerjaan", 
         description: "Pusat info peluang karir, lowongan kerja, agenda event, dan jadwal pelatihan kerja gratis", 
@@ -77,19 +77,19 @@ const searchableItems: SearchItem[] = [
     // Layanan
     { 
         title: "Kartu Kuning (AK-1) Online", 
-        description: "Pendaftaran pencari kerja secara online melalui aplikasi Serang Bahagia", 
-        href: "/layanan-publik#tutorial-ak1", 
+        description: "Informasi syarat, masa berlaku, dan pendaftaran pencari kerja secara online melalui aplikasi Serang Bahagia", 
+        href: "/layanan/ak1", 
         category: "Layanan", 
         icon: FileText, 
-        tags: ["kartu kuning", "ak1", "ak-1", "pencari kerja", "daftar", "pendaftaran", "serang bahagia", "peluang", "syarat kerja"] 
+        tags: ["kartu kuning", "kartu ak-1", "kartu ak1", "ak1", "ak-1", "ak 1", "pencari kerja", "daftar", "pendaftaran", "serang bahagia", "peluang", "syarat kerja", "kartu kerja"] 
     },
     { 
         title: "Tutorial Pembuatan AK-1", 
-        description: "Panduan langkah demi langkah pembuatan Kartu Kuning secara online", 
+        description: "Panduan langkah demi langkah pembuatan Kartu Kuning (AK-1) secara online gratis", 
         href: "/layanan-publik/tutorial-ak1", 
         category: "Layanan", 
         icon: GraduationCap, 
-        tags: ["tutorial", "panduan", "cara", "buat", "ak-1", "kartu kuning", "syarat", "langkah"] 
+        tags: ["tutorial", "panduan", "cara", "buat", "kartu ak-1", "kartu ak1", "ak-1", "ak1", "ak 1", "kartu kuning", "syarat", "langkah", "pdf", "serang bahagia"] 
     },
     { 
         title: "KarirHub Kemnaker", 
@@ -158,7 +158,7 @@ const searchableItems: SearchItem[] = [
         tags: ["peta", "kecamatan", "desa", "wilayah", "serang", "map", "geografis", "lokasi"] 
     },
 
-    // Profil & Pengaduan
+    // Profil & pengaduan
     { 
         title: "Profil & Struktur Organisasi", 
         description: "Visi, misi, sejarah, tugas pokok, fungsi, dan susunan kepemimpinan dinas", 
@@ -214,7 +214,7 @@ export default function Header() {
     const searchInputRef = useRef<HTMLInputElement>(null);
     const recognitionRef = useRef<any>(null);
 
-    // Voice search (Web Speech API)
+    // Voice search via Web Speech API
     const toggleListening = () => {
         setSpeechError(null);
         if (typeof window === "undefined") return;
@@ -276,7 +276,7 @@ export default function Header() {
         return () => window.removeEventListener("scroll", handleScroll);
     }, []);
 
-    // Keyboard shortcut: Ctrl+K or Cmd+K to open search
+    // Shortcut: Ctrl+K / Cmd+K to open search
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key === "k") {
@@ -303,7 +303,7 @@ export default function Header() {
         };
     }, []);
 
-    // Focus input when search opens
+    // Focus search input when opened
     useEffect(() => {
         if (isSearchOpen) {
             setTimeout(() => searchInputRef.current?.focus(), 100);
@@ -319,7 +319,7 @@ export default function Header() {
         }
     }, [isSearchOpen]);
 
-    // Live search query to /api/search with debounce
+    // Debounced live search via /api/search
     useEffect(() => {
         const query = searchQuery.trim();
         if (query.length < 2) {
@@ -368,7 +368,7 @@ export default function Header() {
         return () => clearTimeout(timer);
     }, [searchQuery]);
 
-    // Lock body scroll when search is open
+    // Lock body scroll while search modal is open
     useEffect(() => {
         if (isSearchOpen) {
             document.body.style.overflow = "hidden";
@@ -378,18 +378,16 @@ export default function Header() {
         return () => { document.body.style.overflow = ""; };
     }, [isSearchOpen]);
 
-    // Combine local static catalog and live API results
+    // Merge static catalog with live API results
     const combinedResults = useMemo(() => {
         const q = searchQuery.toLowerCase().trim();
 
-        // Filter local items
         const localMatches = searchableItems.filter(item => {
             if (!q) return true;
-            return (
-                item.title.toLowerCase().includes(q) ||
-                item.description.toLowerCase().includes(q) ||
-                item.tags.some(tag => tag.includes(q))
-            );
+            const haystack = `${item.title} ${item.description} ${item.tags.join(" ")}`.toLowerCase();
+            if (haystack.includes(q)) return true;
+            const tokens = q.split(/\s+/).filter(t => t.length >= 2);
+            return tokens.length > 0 && tokens.every(token => haystack.includes(token));
         });
 
         const seenKeys = new Set<string>();
@@ -411,7 +409,6 @@ export default function Header() {
             }
         }
 
-        // Apply category filter
         if (activeFilter === "all") return merged;
 
         return merged.filter(item => {
@@ -488,7 +485,6 @@ export default function Header() {
             >
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="flex items-center justify-between">
-                        {/* LEFT: Logo & Text */}
                         <Link href="/" className="flex items-center gap-3 group">
                             <div className="w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center shrink-0">
                                 <img src="/images/logokabserang.png" alt="Logo Kabupaten Serang" className="w-full h-full object-contain group-hover:scale-105 transition-transform" />
@@ -503,7 +499,7 @@ export default function Header() {
                             </div>
                         </Link>
 
-                        {/* CENTER: Navigation Menu (Desktop) */}
+                        {/* Desktop nav */}
                         <nav className="hidden xl:flex items-center gap-8">
                             {navLinks.map((link) => (
                                 <Link
@@ -527,7 +523,7 @@ export default function Header() {
                             ))}
                         </nav>
 
-                        {/* RIGHT: Search + Dark Mode */}
+                        {/* Desktop actions */}
                         <div className="hidden xl:flex items-center gap-2">
                             <button
                                 onClick={() => setIsSearchOpen(true)}
@@ -542,7 +538,7 @@ export default function Header() {
                             <DarkModeToggle />
                         </div>
 
-                        {/* Mobile: Search + Dark Mode + Menu (Aksesibilitas mengambang di atas chatbot agar mudah dijangkau jempol) */}
+                        {/* Mobile actions */}
                         <div className="flex xl:hidden items-center gap-1">
                             <button
                                 onClick={() => setIsSearchOpen(true)}
@@ -563,7 +559,7 @@ export default function Header() {
                     </div>
                 </div>
 
-                {/* Mobile Menu Dropdown */}
+                {/* Mobile menu */}
                 <AnimatePresence>
                     {isMobileMenuOpen && (
                         <motion.div
@@ -605,7 +601,7 @@ export default function Header() {
                 </AnimatePresence>
             </header>
 
-            {/* Search Overlay */}
+            {/* Search modal */}
             <AnimatePresence>
                 {isSearchOpen && (
                     <motion.div
@@ -616,10 +612,8 @@ export default function Header() {
                         className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
                         onClick={() => setIsSearchOpen(false)}
                     >
-                        {/* Backdrop */}
                         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
 
-                        {/* Search Modal */}
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95, y: -20 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -628,7 +622,6 @@ export default function Header() {
                             onClick={(e) => e.stopPropagation()}
                             className="relative w-full max-w-2xl bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col max-h-[92vh] my-auto"
                         >
-                            {/* Search Input Bar */}
                             <div className="flex items-center gap-3 px-5 py-3.5 border-b border-gray-100 dark:border-gray-700 shrink-0">
                                 {isLoadingApi ? (
                                     <Loader2 className="w-5 h-5 text-[#1E3A8A] dark:text-[#93C5FD] animate-spin shrink-0" />
@@ -654,7 +647,6 @@ export default function Header() {
                                         <X className="w-4 h-4" />
                                     </button>
                                 )}
-                                {/* Voice Search Button */}
                                 <button
                                     type="button"
                                     onClick={toggleListening}
@@ -678,7 +670,7 @@ export default function Header() {
                                 </button>
                             </div>
 
-                            {/* Voice Search Listening / Error Banner */}
+                            {/* Voice search banner */}
                             {isListening && (
                                 <div className="bg-red-50 dark:bg-red-950/40 border-b border-red-200 dark:border-red-900/60 px-5 py-2.5 flex items-center gap-3">
                                     <span className="relative flex h-3 w-3">
@@ -708,7 +700,7 @@ export default function Header() {
                                 </div>
                             )}
 
-                            {/* Goal-Oriented Quick Task Shortcuts (Empty State UCD) */}
+                            {/* Quick task shortcuts */}
                             {!searchQuery.trim() && activeFilter === "all" && (
                                 <div className="px-5 pt-3.5 pb-4 border-b border-gray-100 dark:border-gray-700/60 bg-blue-50/30 dark:bg-blue-950/20 shrink-0">
                                     <div className="flex items-center justify-between mb-2.5">
@@ -790,7 +782,7 @@ export default function Header() {
                                 </div>
                             )}
 
-                            {/* Filter Tabs */}
+                            {/* Filter tabs */}
                             <div className="flex items-center gap-2 px-5 py-2.5 border-b border-gray-100 dark:border-gray-700 overflow-x-auto shrink-0" style={{ scrollbarWidth: 'none' }}>
                                 {filterCategories.map(f => (
                                     <button
@@ -809,7 +801,7 @@ export default function Header() {
                                 ))}
                             </div>
 
-                            {/* Results */}
+                            {/* Search results */}
                             <div className="flex-1 min-h-[120px] max-h-[32vh] sm:max-h-[38vh] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
                                 {combinedResults.length > 0 ? (
                                     <div className="py-2">
@@ -819,7 +811,7 @@ export default function Header() {
                                                 type="button"
                                                 onClick={() => handleResultClick(item.href)}
                                                 className={clsx(
-                                                    "w-full flex items-start gap-4 px-5 py-3 transition-colors text-left group border-l-4",
+                                                    "w-full flex items-start gap-4 px-5 py-3 transition-colors text-left group border-l-4 cursor-pointer",
                                                     selectedIndex === idx
                                                         ? "bg-blue-50/90 dark:bg-[#0F172A] border-l-[#1E3A8A] dark:border-l-[#FBBF24]"
                                                         : "hover:bg-gray-50 dark:hover:bg-[#0F172A]/70 border-l-transparent"
@@ -852,7 +844,7 @@ export default function Header() {
                                 )}
                             </div>
 
-                            {/* Safety Net Helpdesk Banner */}
+                            {/* Helpdesk banner */}
                             <div className="px-5 py-2.5 bg-gradient-to-r from-blue-50 via-slate-50 to-indigo-50 dark:from-slate-900 dark:via-slate-850 dark:to-slate-900 border-t border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
                                 <div className="flex items-center gap-2.5">
                                     <div className="w-8 h-8 rounded-full bg-[#1E3A8A] dark:bg-[#FBBF24] text-white dark:text-[#0A192F] flex items-center justify-center shrink-0 shadow-xs">
@@ -883,7 +875,6 @@ export default function Header() {
                                 </div>
                             </div>
 
-                            {/* Footer */}
                             <div className="border-t border-gray-100 dark:border-gray-700 px-5 py-2.5 flex items-center justify-between bg-gray-50/70 dark:bg-[#0F172A] text-[11px] text-gray-500 dark:text-gray-400 shrink-0">
                                 <span>
                                     {combinedResults.length} pilihan tersedia {isLoadingApi && "(memuat data terkini...)"}

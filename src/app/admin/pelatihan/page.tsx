@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Plus, Trash2, Pencil, X, Save, Check, AlertCircle,
-  Calendar, MapPin, Clock, RefreshCw, BookOpen,
+  MapPin, Clock, RefreshCw, BookOpen,
   ToggleLeft, ToggleRight, ChevronLeft, ChevronRight, ExternalLink,
 } from "lucide-react";
 
@@ -49,19 +49,6 @@ export default function AdminPelatihanPage() {
   const showToast = (type: "success" | "error", msg: string) => {
     setToast({ type, msg });
     setTimeout(() => setToast(null), 3500);
-  };
-
-  const fetchData = async () => {
-    setIsLoading(true);
-    try {
-      // Use public API since admin-specific one uses the jadwal-pelatihan route
-      const res = await fetch(`/api/jadwal-pelatihan`);
-      const json = await res.json();
-      const rows: JadwalItem[] = json.data || [];
-      setData(rows.slice((page - 1) * perPage, page * perPage));
-      setTotal(rows.length);
-    } catch { showToast("error", "Gagal memuat data"); }
-    setIsLoading(false);
   };
 
   const fetchAll = async () => {

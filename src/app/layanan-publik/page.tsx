@@ -49,7 +49,7 @@ export default async function LayananPublikPage() {
 
     return (
         <div className="min-h-screen pb-0 w-full flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120]">
-            {/* Hero Section - Ringkas & To The Point (UCD) */}
+            {/* Hero */}
             <section className="relative pt-[104px] pb-8 sm:pt-28 sm:pb-10 lg:pt-30 lg:pb-10 bg-[#0A192F] overflow-hidden text-white border-b border-white/10">
                 <div className="absolute inset-0 z-0 pointer-events-none">
                     <img
@@ -73,7 +73,7 @@ export default async function LayananPublikPage() {
                             Akses resmi pembuatan Kartu Kuning (AK-1), perizinan berusaha OSS, akuntabilitas E-SAKIP, dan konsultasi hubungan industrial bagi warga Kabupaten Serang.
                         </p>
 
-                        {/* Quick Anchor Navigation (UCD Task Efficiency) */}
+                        {/* Quick anchor navigation */}
                         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[11px] sm:text-xs">
                             <a href="#layanan-unggulan" className="bg-white/10 hover:bg-white/20 text-white/90 hover:text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg border border-white/15 transition-all">
                                 Layanan Unggulan
@@ -92,7 +92,7 @@ export default async function LayananPublikPage() {
                 </div>
             </section>
 
-            {/* Layanan Unggulan */}
+            {/* Featured services */}
             <section id="layanan-unggulan" className="py-14 sm:py-16 bg-[#F8FAFC] dark:bg-[#0B1120] scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="flex flex-col mb-12">
@@ -105,7 +105,7 @@ export default async function LayananPublikPage() {
 
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                        {/* E-SAKIP (Large Card, cols 1-7) */}
+                        {/* E-SAKIP */}
                         <div className="lg:col-span-7 bg-white dark:bg-[#1E293B] rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row group hover:shadow-md transition-shadow">
                             <div className="p-8 lg:p-10 flex-1 flex flex-col justify-between">
                                 <div>
@@ -147,7 +147,7 @@ export default async function LayananPublikPage() {
                             </div>
                         </div>
 
-                        {/* Kartu Kuning AK-1 (cols 8-12) */}
+                        {/* Kartu Kuning AK-1 */}
                         <div id="ak1-online" className="lg:col-span-5 bg-white dark:bg-[#1E293B] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 lg:p-10 flex flex-col hover:shadow-md transition-shadow scroll-mt-24">
                             <div className="w-12 h-12 bg-[#FEF3C7] rounded-xl flex items-center justify-center text-[#92400E] mb-6">
                                 <Briefcase className="w-6 h-6" />
@@ -184,14 +184,13 @@ export default async function LayananPublikPage() {
                                 >
                                     Daftar di Serang Bahagia <ExternalLink className="w-3.5 h-3.5" />
                                 </a>
-                                {/* Link langsung ke halaman tutorial */}
                                 <Link href="/layanan-publik/tutorial-ak1" className="text-[#0A192F] font-bold text-xs text-center hover:underline inline-flex items-center justify-center gap-1">
                                     Lihat Tutorial Lengkap <ArrowRight className="w-3 h-3" />
                                 </Link>
                             </div>
                         </div>
 
-                        {/* Karir Serang (cols 1-7, left of OSS RBA) */}
+                        {/* Karir Serang */}
                         <div className="lg:col-span-7 bg-[#0A192F] dark:bg-[#1E293B] rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 p-8 lg:p-10 flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
                             <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-[#FBBF24] rounded-full blur-[90px] opacity-10 pointer-events-none" />
                             <div className="relative z-10">
@@ -234,7 +233,7 @@ export default async function LayananPublikPage() {
                             </div>
                         </div>
 
-                        {/* OSS RBA (cols 8-12, right of Karir Serang) */}
+                        {/* OSS RBA */}
                         <div className="lg:col-span-5 bg-white dark:bg-[#1E293B] rounded-2xl shadow-sm border-y border-r border-[#E2E8F0] dark:border-gray-700 border-l-4 border-l-[#B45309] p-8 hover:shadow-md transition-shadow flex flex-col justify-between">
                             <div>
                                 <div className="flex justify-between items-start mb-4">
@@ -269,7 +268,7 @@ export default async function LayananPublikPage() {
                             </div>
                         </div>
 
-                        {/* Karir Hub (cols 1-12) */}
+                        {/* KarirHub Kemnaker */}
                         <div className="lg:col-span-12 bg-[#0A192F] rounded-2xl shadow-lg border border-[#1E293B] p-8 lg:p-10 relative overflow-hidden group hover:shadow-xl transition-shadow flex flex-col md:flex-row items-center justify-between gap-8">
                             <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-blue-500 rounded-full blur-[100px] opacity-20 group-hover:opacity-30 transition-opacity pointer-events-none"></div>
                             <div className="relative z-10 max-w-xl">
@@ -313,7 +312,7 @@ export default async function LayananPublikPage() {
                 </div>
             </section>
 
-            {/* ═══ KEUNGGULAN DIGITAL ═══ */}
+            {/* Digital advantages */}
             <section className="py-20 bg-white dark:bg-[#111827] border-t border-gray-100 dark:border-gray-800">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="text-center mb-14">
@@ -364,25 +363,18 @@ export default async function LayananPublikPage() {
                 </div>
             </section>
 
-            {/* ═══ CTA BANNER ═══ */}
+            {/* CTA banner */}
             <section className="relative overflow-hidden">
-                {/* Background: deep navy gradient */}
                 <div className="absolute inset-0 bg-gradient-to-br from-[#0A192F] via-[#0F2850] to-[#0A192F]" />
 
-                {/* Geometric decoration */}
                 <div className="absolute inset-0 pointer-events-none" aria-hidden>
-                    {/* Gold dot pattern */}
                     <div className="absolute inset-0 opacity-[0.06]"
                         style={{ backgroundImage: 'radial-gradient(#FBBF24 1px, transparent 1px)', backgroundSize: '24px 24px' }}
                     />
-                    {/* Glowing orbs */}
                     <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#1E3A8A] rounded-full blur-[100px] opacity-40" />
                     <div className="absolute -bottom-16 -left-16 w-80 h-80 bg-[#FBBF24] rounded-full blur-[120px] opacity-10" />
-                    {/* Vertical light strip */}
                     <div className="absolute top-0 bottom-0 right-1/3 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent" />
-                    {/* Horizontal accent */}
                     <div className="absolute top-1/2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FBBF24]/20 to-transparent" />
-                    {/* Corner decorative squares */}
                     <div className="absolute top-8 right-8 w-16 h-16 border border-[#FBBF24]/10 rounded-xl rotate-12" />
                     <div className="absolute top-12 right-12 w-8 h-8 border border-[#FBBF24]/15 rounded-lg rotate-12" />
                     <div className="absolute bottom-6 left-8 w-10 h-10 border border-white/10 rounded-lg -rotate-6" />
@@ -391,7 +383,6 @@ export default async function LayananPublikPage() {
                 <div className="container mx-auto px-4 xl:px-12 py-16 md:py-20 relative z-10">
                     <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
 
-                        {/* Left: Text content */}
                         <div className="max-w-xl">
                             <div className="inline-flex items-center gap-2 bg-[#FBBF24]/10 border border-[#FBBF24]/30 rounded-full px-4 py-1.5 mb-5">
                                 <span className="w-2 h-2 rounded-full bg-[#FBBF24] animate-pulse" />
@@ -406,9 +397,7 @@ export default async function LayananPublikPage() {
                             </p>
                         </div>
 
-                        {/* Right: Action cards */}
                         <div className="flex flex-col sm:flex-row gap-4 shrink-0 w-full lg:w-auto">
-                            {/* Card 1: Pengaduan */}
                             <Link href="/pengaduan"
                                 className="group flex flex-col bg-white/10 hover:bg-white/15 border border-white/10 hover:border-[#FBBF24]/40 rounded-2xl p-6 transition-all duration-300 min-w-[180px]">
                                 <div className="w-10 h-10 bg-[#FBBF24]/15 group-hover:bg-[#FBBF24]/25 rounded-xl flex items-center justify-center mb-4 transition-colors">
@@ -423,7 +412,6 @@ export default async function LayananPublikPage() {
                                 </span>
                             </Link>
 
-                            {/* Card 2: Tutorial AK-1 */}
                             <Link href="/layanan-publik/tutorial-ak1"
                                 className="group flex flex-col bg-[#FBBF24] hover:bg-[#FCD34D] rounded-2xl p-6 transition-all duration-300 min-w-[180px] shadow-lg shadow-yellow-500/20">
                                 <div className="w-10 h-10 bg-[#0A192F]/20 rounded-xl flex items-center justify-center mb-4">
@@ -443,12 +431,11 @@ export default async function LayananPublikPage() {
                 </div>
             </section>
 
-            {/* ═══ FAQ ═══ */}
+            {/* FAQ */}
             <section id="faq-layanan" className="py-14 sm:py-16 bg-[#F8FAFC] dark:bg-[#0B1120] border-t border-gray-100 dark:border-gray-800 scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
 
-                        {/* Left: heading + contact box */}
                         <div className="lg:col-span-1">
                             <span className="text-[#B45309] dark:text-[#FBBF24] font-bold text-xs tracking-widest uppercase mb-3 inline-block">Pusat Bantuan</span>
                             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 leading-snug">
@@ -471,7 +458,6 @@ export default async function LayananPublikPage() {
                             </div>
                         </div>
 
-                        {/* Right: FAQ accordion */}
                         <div className="lg:col-span-2 space-y-3">
                             {faqItems.map((item, i) => (
                                 <details key={i} className="group bg-white dark:bg-[#1E293B] rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">

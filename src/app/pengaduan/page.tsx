@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, CheckCircle2, AlertCircle, Mail, Shield, Clock, ChevronDown, ChevronUp, Paperclip, X, FileImage, FileVideo, FileText, Search, Phone, UserCheck, Sparkles } from 'lucide-react';
+import { Send, CheckCircle2, AlertCircle, Mail, Shield, Clock, ChevronDown, ChevronUp, Paperclip, X, FileImage, FileVideo, FileText, Search, Phone, UserCheck, Copy, Check } from 'lucide-react';
 import VisualCaptcha from '@/components/VisualCaptcha';
 import ComplaintTracker from '@/components/ComplaintTracker';
 
@@ -58,7 +58,30 @@ function PengaduanForm() {
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
     const [errorMsg, setErrorMsg] = useState('');
     const [ticketId, setTicketId] = useState<string>('');
+    const [copiedTicket, setCopiedTicket] = useState(false);
     const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+    const handleCopyTicket = async () => {
+        if (!ticketId) return;
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(ticketId);
+            } else {
+                throw new Error('Clipboard API unavailable');
+            }
+        } catch {
+            const textarea = document.createElement('textarea');
+            textarea.value = ticketId;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+        setCopiedTicket(true);
+        setTimeout(() => setCopiedTicket(false), 2500);
+    };
 
     const handleCaptchaVerify = useCallback((val: string, token: string) => {
         setCaptchaInput(val);
@@ -73,7 +96,6 @@ function PengaduanForm() {
 
     useEffect(() => {
         if (typeParam) {
-            // Accept any valid type from URL param
             const allTypes = PENGADUAN_TYPES.flatMap(g => g.items.map(i => i.value));
             if (allTypes.includes(typeParam)) {
                 setFormData(prev => ({ ...prev, type: typeParam }));
@@ -118,6 +140,12 @@ function PengaduanForm() {
         e.preventDefault();
         setErrorMsg('');
 
+        if (!formData.is_confidential) {
+            setStatus('error');
+            setErrorMsg('Silakan centang persetujuan Mode Rahasia (Perlindungan Whistleblower UU PDP No. 27/2022) terlebih dahulu.');
+            return;
+        }
+
         if (!captchaInput.trim() || !captchaToken) {
             setErrorMsg('Silakan masukkan 6 kode keamanan CAPTCHA.');
             return;
@@ -143,7 +171,7 @@ function PengaduanForm() {
                 }),
             });
 
-            // Safe parsing to prevent "Unexpected end of JSON input"
+            // Read as text first to avoid JSON parse crash on empty responses
             const text = await res.text();
             let data: any = null;
             try {
@@ -182,7 +210,7 @@ function PengaduanForm() {
 
     return (
         <div className="min-h-screen pb-0 w-full flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120]">
-            {/* Hero Section - Ringkas & Berorientasi Tugas Pengguna (UCD) */}
+            {/* Hero */}
             <section className="relative pt-[104px] pb-10 sm:pt-28 sm:pb-12 lg:pt-30 lg:pb-14 bg-[#0A192F] overflow-hidden text-white border-b border-white/10">
                 <div className="absolute inset-0 z-0 pointer-events-none">
                     <img
@@ -219,35 +247,34 @@ function PengaduanForm() {
                 </div>
             </section>
 
-            {/* Formulir & Tracking Section */}
+            {/* Form & tracking */}
             <section className="relative z-20 container mx-auto px-4 xl:px-12 -mt-6 sm:-mt-8 max-w-4xl pb-24">
-                {/* Tab Switcher */}
                 <div className="flex items-center justify-center mb-6">
-                    <div className="bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md p-1.5 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl inline-flex gap-1.5">
+                    <div className="w-full sm:w-auto bg-white/95 dark:bg-[#1E293B]/95 backdrop-blur-md p-1.5 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl flex sm:inline-flex gap-1.5">
                         <button
                             type="button"
                             onClick={() => setActiveTab('form')}
-                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                                 activeTab === 'form'
                                     ? 'bg-[#0A192F] text-white shadow-md'
                                     : 'text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white'
                             }`}
                         >
-                            <Send className="w-4 h-4" />
-                            <span>Ajukan Pengaduan</span>
+                            <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                            <span className="truncate">Ajukan Pengaduan</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => setActiveTab('tracking')}
-                            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                                 activeTab === 'tracking'
                                     ? 'bg-[#0A192F] text-white shadow-md'
                                     : 'text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white'
                             }`}
                         >
-                            <Search className="w-4 h-4 text-[#FBBF24]" />
-                            <span>Lacak Status Pengaduan</span>
-                            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded-full text-[10px] bg-[#FBBF24] text-[#0A192F] font-extrabold uppercase">
+                            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FBBF24] shrink-0" />
+                            <span className="truncate">Lacak Status</span>
+                            <span className="hidden md:inline-block px-1.5 py-0.5 rounded-full text-[10px] bg-[#FBBF24] text-[#0A192F] font-extrabold uppercase shrink-0">
                                 Realtime
                             </span>
                         </button>
@@ -273,7 +300,6 @@ function PengaduanForm() {
                                 transition={{ type: 'spring', duration: 0.5 }}
                                 className="py-6"
                             >
-                                {/* Success icon with ring animation */}
                                 <div className="flex justify-center mb-6">
                                     <div className="relative">
                                         <div className="w-24 h-24 rounded-full bg-green-50 flex items-center justify-center ring-8 ring-green-100">
@@ -288,13 +314,13 @@ function PengaduanForm() {
                                 </div>
 
                                 <div className="text-center mb-6">
-                                    <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-2">Pengaduan Berhasil Dikirim! 🎉</h3>
+                                    <h3 className="text-2xl font-extrabold text-gray-900 dark:text-white mb-2">Pengaduan Berhasil Dikirim!</h3>
                                     <p className="text-gray-500 dark:text-gray-400 text-sm max-w-sm mx-auto">
                                         Terima kasih. Pengaduan Anda telah kami terima dan akan diproses dalam <strong>3×24 jam kerja</strong>.
                                     </p>
                                 </div>
 
-                                {/* Ticket number - PROMINENT */}
+                                {/* Ticket number */}
                                 {ticketId && (
                                     <div className="bg-[#0A192F] rounded-2xl p-6 mb-6 max-w-md mx-auto text-center">
                                         <p className="text-white/50 text-xs uppercase tracking-widest font-bold mb-2">Nomor Tiket Pengaduan Anda</p>
@@ -302,18 +328,31 @@ function PengaduanForm() {
                                         <p className="text-white/60 text-xs mb-4">Simpan nomor ini, atau gunakan nomor HP / NIK Anda untuk melacak status</p>
                                         <div className="flex flex-wrap gap-2 justify-center">
                                             <button
-                                                onClick={() => navigator.clipboard.writeText(ticketId)}
-                                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors"
+                                                type="button"
+                                                onClick={handleCopyTicket}
+                                                className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors cursor-pointer"
                                             >
-                                                📋 Salin Nomor Tiket
+                                                {copiedTicket ? (
+                                                    <>
+                                                        <Check className="w-4 h-4 text-green-400" />
+                                                        Tersalin!
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <Copy className="w-4 h-4" />
+                                                        Salin Nomor Tiket
+                                                    </>
+                                                )}
                                             </button>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Steps info */}
                                 <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-800 rounded-xl p-5 mb-6 max-w-md mx-auto">
-                                    <p className="text-amber-800 dark:text-amber-300 font-bold text-sm mb-3">📧 Apa yang terjadi selanjutnya?</p>
+                                    <p className="text-amber-800 dark:text-amber-300 font-bold text-sm mb-3 flex items-center gap-2">
+                                        <Mail className="w-4 h-4 shrink-0" />
+                                        Apa yang terjadi selanjutnya?
+                                    </p>
                                     <ol className="space-y-2">
                                         {[
                                             'Email konfirmasi dikirim ke alamat email Anda',
@@ -356,7 +395,6 @@ function PengaduanForm() {
                                     </div>
                                 )}
 
-                                {/* Jenis Pengaduan - Dropdown */}
                                 <div className="space-y-2">
                                     <label className="text-[11px] font-bold text-gray-700 dark:text-gray-300">
                                         Jenis Pengaduan <span className="text-red-400">*</span>
@@ -402,7 +440,6 @@ function PengaduanForm() {
                                     </div>
                                 </div>
 
-                                {/* Phone & NIK Fields for Tracking */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                                     <div className="space-y-2">
                                         <label className="text-[11px] font-bold text-gray-700 dark:text-gray-300 flex items-center justify-between">
@@ -455,7 +492,6 @@ function PengaduanForm() {
                                     className="w-full bg-[#E2E8F0]/30 border border-gray-200 rounded-lg px-4 py-3 sm:py-3.5 outline-none focus:ring-2 focus:ring-[#0A192F]/20 focus:border-[#0A192F]/30 transition-all text-sm resize-none" placeholder="Ceritakan detail kejadian atau keluhan Anda secara lengkap..." />
                             </div>
 
-                            {/* Lampiran */}
                             <div className="space-y-2">
                                 <label className="text-[11px] font-bold text-gray-700">Lampiran Bukti <span className="text-gray-400 font-normal">(opsional, maks 5 file, 5MB/file)</span></label>
                                 <div className="border-2 border-dashed border-gray-200 rounded-xl p-4 sm:p-6 hover:border-[#1E3A8A]/30 transition-colors bg-gray-50/50">
@@ -481,7 +517,7 @@ function PengaduanForm() {
                                 )}
                             </div>
 
-                            {/* Mode Perlindungan Pelapor / Whistleblower Protection (UCD & SP4N-LAPOR Standard) */}
+                            {/* Whistleblower protection toggle */}
                             <div className={`rounded-2xl p-4 sm:p-5 border transition-all ${
                                 formData.is_confidential 
                                   ? 'bg-gradient-to-r from-emerald-50/80 via-teal-50/40 to-slate-50 dark:from-emerald-950/30 dark:via-gray-900 dark:to-gray-900 border-emerald-300 dark:border-emerald-800 ring-2 ring-emerald-400/20 shadow-sm'
@@ -491,6 +527,7 @@ function PengaduanForm() {
                                     <input
                                         type="checkbox"
                                         id="is_confidential"
+                                        required
                                         checked={formData.is_confidential}
                                         onChange={(e) => setFormData({ ...formData, is_confidential: e.target.checked })}
                                         className="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-gray-300 dark:border-gray-600 cursor-pointer"
@@ -499,10 +536,13 @@ function PengaduanForm() {
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1.5">
                                                 <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                                                Aktifkan Mode Rahasia (Perlindungan Whistleblower)
+                                                Aktifkan Mode Rahasia (Perlindungan Whistleblower) <span className="text-red-500">*</span>
                                             </span>
                                             <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                                                 UU PDP No. 27/2022
+                                            </span>
+                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800">
+                                                Wajib
                                             </span>
                                         </div>
                                         <p className="text-[11px] sm:text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
@@ -512,7 +552,7 @@ function PengaduanForm() {
                                 </div>
                             </div>
 
-                            {/* Visual Security CAPTCHA */}
+                            {/* Security CAPTCHA */}
                             <div className="space-y-2.5 bg-gray-50 dark:bg-[#0B1120] rounded-2xl p-4 sm:p-5 border border-gray-200 dark:border-gray-700">
                                 <label className="text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
                                     <Shield className="w-4 h-4 text-[#1E3A8A] dark:text-[#93C5FD]" />
@@ -544,11 +584,10 @@ function PengaduanForm() {
                 )}
             </section>
 
-            {/* FAQ Section - Fully Responsive */}
+            {/* FAQ */}
             <section className="py-12 sm:py-16 lg:py-20 bg-white dark:bg-[#111827] border-t border-gray-100 dark:border-gray-800">
                 <div className="container mx-auto px-4 xl:px-12 max-w-6xl">
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 items-start">
-                        {/* FAQ Header */}
                         <div className="w-full lg:w-5/12 lg:sticky lg:top-24">
                             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A192F] dark:text-white mb-4 leading-tight">
                                 Pertanyaan yang Sering Diajukan
@@ -557,7 +596,10 @@ function PengaduanForm() {
                                 Punya pertanyaan seputar proses pengaduan? Temukan jawabannya di sini.
                             </p>
                             <div className="bg-[#0A192F] rounded-xl p-5 sm:p-6 text-white">
-                                <h3 className="font-bold text-sm mb-2">📧 Kontak Langsung</h3>
+                                <h3 className="font-bold text-sm mb-2 flex items-center gap-2">
+                                    <Mail className="w-4 h-4 text-[#FBBF24] shrink-0" />
+                                    Kontak Langsung
+                                </h3>
                                 <p className="text-white/70 text-xs leading-relaxed mb-3">Anda juga bisa mengirim pengaduan langsung melalui email.</p>
                                 <a href="mailto:disnakertrans@serangkab.go.id" className="text-[#FBBF24] font-bold text-xs hover:underline break-all">
                                     disnakertrans@serangkab.go.id
@@ -565,7 +607,6 @@ function PengaduanForm() {
                             </div>
                         </div>
 
-                        {/* Accordion */}
                         <div className="w-full lg:w-7/12 flex flex-col gap-3">
                             {faqs.map((faq, idx) => (
                                 <div key={idx} className="bg-white dark:bg-[#1E293B] border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden shadow-sm hover:border-gray-300 dark:hover:border-gray-600 transition-colors">

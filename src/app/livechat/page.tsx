@@ -3,9 +3,9 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { 
-  MessageSquare, Send, User, Bot, Clock, ShieldCheck, 
+  MessageSquare, Send, Bot, Clock, ShieldCheck, 
   CheckCircle2, AlertCircle, ArrowLeft, RefreshCw, Volume2, 
-  VolumeX, Star, HelpCircle, PhoneCall, Sparkles, Building2
+  VolumeX, Star, HelpCircle, Sparkles, Building2
 } from "lucide-react";
 import clsx from "clsx";
 
@@ -63,7 +63,7 @@ const CITIZEN_PROMPTS = [
   "Bagaimana prosedur konsultasi sengketa kerja?",
 ];
 
-// Simple chime synthesizer using Web Audio API (zero external asset dependency)
+// Chime synthesizer via Web Audio API
 function playChime() {
   try {
     const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
@@ -73,8 +73,8 @@ function playChime() {
     const gain = ctx.createGain();
 
     osc.type = "sine";
-    osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1); // A5
+    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
 
     gain.gain.setValueAtTime(0.15, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
@@ -84,9 +84,7 @@ function playChime() {
 
     osc.start();
     osc.stop(ctx.currentTime + 0.36);
-  } catch {
-    // Ignore audio autoplay restrictions
-  }
+  } catch {}
 }
 
 export default function LiveChatPage() {
@@ -95,7 +93,7 @@ export default function LiveChatPage() {
   const [officeHours, setOfficeHours] = useState<OfficeHours | null>(null);
   const [isLoadingSession, setIsLoadingSession] = useState(true);
 
-  // Form states
+  // Form state
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -103,7 +101,7 @@ export default function LiveChatPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
-  // Chat room states
+  // Chat room state
   const [newMessage, setNewMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -115,7 +113,7 @@ export default function LiveChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const lastMessageCountRef = useRef(0);
 
-  // 1. Initial Load: Check active session from localStorage & check Office Hours
+  // Restore active session & office hours on mount
   useEffect(() => {
     async function initChat() {
       setIsLoadingSession(true);
@@ -135,7 +133,6 @@ export default function LiveChatPage() {
             setMessages(data.messages || []);
             lastMessageCountRef.current = (data.messages || []).length;
           } else if (storedSessionId) {
-            // Expired or invalid session
             localStorage.removeItem("disnakertrans_livechat_session_id");
           }
         }
@@ -149,7 +146,7 @@ export default function LiveChatPage() {
     initChat();
   }, []);
 
-  // 2. Poll for new messages every 3 seconds if session is active or waiting
+  // Poll new messages every 3s while session open
   useEffect(() => {
     if (!session || session.status === "closed") return;
 
@@ -163,7 +160,6 @@ export default function LiveChatPage() {
           setMessages((prev) => [...prev, ...data.messages]);
           if (data.session) setSession(data.session);
 
-          // If new message from petugas, trigger chime
           const hasPetugasMsg = data.messages.some((m: LiveChatMessage) => m.sender_type === "petugas");
           if (hasPetugasMsg && soundEnabled) {
             playChime();
@@ -177,12 +173,12 @@ export default function LiveChatPage() {
     return () => clearInterval(interval);
   }, [session, messages, soundEnabled]);
 
-  // 3. Scroll to bottom on new message
+  // Auto-scroll to latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // 4. Handle Starting New Chat Session
+  // Start new chat session
   const handleStartChat = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
@@ -225,7 +221,7 @@ export default function LiveChatPage() {
     }
   };
 
-  // 5. Handle Send Message from Citizen
+  // Send citizen message
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend || newMessage).trim();
     if (!text || !session || isSending) return;
@@ -256,7 +252,7 @@ export default function LiveChatPage() {
     }
   };
 
-  // 6. Handle Close / Finish Chat
+  // Close session with rating & feedback
   const handleFinishChat = async () => {
     if (!session) return;
     setIsEndingChat(true);
@@ -283,7 +279,7 @@ export default function LiveChatPage() {
     }
   };
 
-  // 7. Start completely fresh chat
+  // Reset and start fresh chat
   const handleStartFresh = () => {
     localStorage.removeItem("disnakertrans_livechat_session_id");
     setSession(null);
@@ -298,7 +294,7 @@ export default function LiveChatPage() {
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B132B] pt-24 pb-16 px-4 sm:px-6">
       <div className="max-w-4xl mx-auto">
         
-        {/* Navigation Breadcrumb */}
+        {/* Top bar */}
         <div className="flex items-center justify-between mb-6">
           <Link
             href="/"
@@ -308,7 +304,6 @@ export default function LiveChatPage() {
             Kembali ke Beranda
           </Link>
 
-          {/* Working Hours Badge */}
           {officeHours && (
             <div className={clsx(
               "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border shadow-xs transition-all",
@@ -328,7 +323,6 @@ export default function LiveChatPage() {
           )}
         </div>
 
-        {/* Loading Spinner */}
         {isLoadingSession && (
           <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-12 text-center border border-gray-200 dark:border-gray-700 shadow-xl">
             <RefreshCw className="w-8 h-8 text-[#1E3A8A] dark:text-[#93C5FD] animate-spin mx-auto mb-3" />
@@ -336,11 +330,10 @@ export default function LiveChatPage() {
           </div>
         )}
 
-        {/* MODE 1: NEW CHAT INITIATION FORM */}
+        {/* Start chat form */}
         {!isLoadingSession && !session && (
           <div className="bg-white dark:bg-[#1E293B] rounded-3xl shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             
-            {/* Header Banner */}
             <div className="bg-gradient-to-r from-[#0A192F] via-[#1E3A8A] to-[#2563EB] text-white p-6 sm:p-8 relative overflow-hidden">
               <div className="absolute right-0 top-0 translate-x-8 -translate-y-8 w-64 h-64 bg-white/5 rounded-full pointer-events-none blur-2xl" />
               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -369,7 +362,7 @@ export default function LiveChatPage() {
               </div>
             </div>
 
-            {/* Offline Notice if outside hours */}
+            {/* Offline notice */}
             {officeHours && !officeHours.isOpen && (
               <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-900/60 p-4 px-6 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
@@ -382,7 +375,6 @@ export default function LiveChatPage() {
               </div>
             )}
 
-            {/* Form */}
             <form onSubmit={handleStartChat} className="p-6 sm:p-8 space-y-5">
               {formError && (
                 <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs text-red-700 dark:text-red-300 flex items-center gap-2">
@@ -392,7 +384,6 @@ export default function LiveChatPage() {
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                {/* Nama Lengkap */}
                 <div>
                   <label className="block text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-1.5">
                     Nama Lengkap <span className="text-red-500">*</span>
@@ -407,7 +398,6 @@ export default function LiveChatPage() {
                   />
                 </div>
 
-                {/* Nomor Kontak / WhatsApp (Opsional) */}
                 <div>
                   <label className="block text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-1.5">
                     Nomor WhatsApp / HP <span className="text-gray-400 text-[10px] font-normal">(Opsional)</span>
@@ -422,7 +412,6 @@ export default function LiveChatPage() {
                 </div>
               </div>
 
-              {/* Topik Konsultasi */}
               <div>
                 <label className="block text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-1.5">
                   Topik Layanan / Kategori Pertanyaan <span className="text-red-500">*</span>
@@ -440,7 +429,6 @@ export default function LiveChatPage() {
                 </select>
               </div>
 
-              {/* Pertanyaan Awal */}
               <div>
                 <label className="block text-xs font-bold text-gray-800 dark:text-gray-200 uppercase tracking-wider mb-1.5">
                   Pertanyaan atau Pesan Anda <span className="text-red-500">*</span>
@@ -455,7 +443,6 @@ export default function LiveChatPage() {
                 />
               </div>
 
-              {/* Submit Button */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -482,7 +469,7 @@ export default function LiveChatPage() {
               </div>
             </form>
 
-            {/* Alternatif Bantuan 24 Jam */}
+            {/* 24/7 fallback link */}
             <div className="bg-gray-50 dark:bg-[#0F172A] p-6 border-t border-gray-100 dark:border-gray-700/60 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/60 text-[#1E3A8A] dark:text-[#93C5FD] flex items-center justify-center shrink-0">
@@ -504,11 +491,11 @@ export default function LiveChatPage() {
           </div>
         )}
 
-        {/* MODE 2: ACTIVE LIVE CHAT ROOM */}
+        {/* Active chat room */}
         {!isLoadingSession && session && (
           <div className="bg-white dark:bg-[#1E293B] rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col h-[75vh] max-h-[800px]">
             
-            {/* Chat Room Top Bar */}
+            {/* Chat header */}
             <div className="bg-[#0A192F] text-white px-5 py-4 flex items-center justify-between shrink-0 shadow-sm">
               <div className="flex items-center gap-3">
                 <div className="relative">
@@ -538,7 +525,6 @@ export default function LiveChatPage() {
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -569,7 +555,6 @@ export default function LiveChatPage() {
               </div>
             </div>
 
-            {/* Closed Banner if completed */}
             {session.status === "closed" && (
               <div className="bg-gray-100 dark:bg-gray-800/80 px-5 py-2.5 border-b border-gray-200 dark:border-gray-700 text-xs text-center text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -577,7 +562,7 @@ export default function LiveChatPage() {
               </div>
             )}
 
-            {/* Message Stream */}
+            {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-3.5 bg-slate-50/50 dark:bg-[#0B132B]/50" style={{ scrollbarWidth: 'thin' }}>
               {messages.map((msg) => {
                 const isCitizen = msg.sender_type === "citizen";
@@ -623,7 +608,7 @@ export default function LiveChatPage() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick Prompts */}
+            {/* Quick prompts */}
             {session.status !== "closed" && (
               <div className="px-4 py-2 bg-gray-50 dark:bg-[#0F172A] border-t border-gray-100 dark:border-gray-800 flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
                 <span className="text-[11px] font-bold text-gray-400 shrink-0">Pertanyaan cepat:</span>
@@ -640,7 +625,7 @@ export default function LiveChatPage() {
               </div>
             )}
 
-            {/* Message Input Bar */}
+            {/* Input bar */}
             {session.status !== "closed" ? (
               <form
                 onSubmit={(e) => {
@@ -679,7 +664,7 @@ export default function LiveChatPage() {
           </div>
         )}
 
-        {/* Rating & Feedback Modal */}
+        {/* Rating modal */}
         {showRatingModal && session && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
             <div className="bg-white dark:bg-[#1E293B] rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-700">
@@ -690,7 +675,6 @@ export default function LiveChatPage() {
                 Bagaimana kualitas pelayanan petugas Disnakertrans Serang hari ini?
               </p>
 
-              {/* Star Rating */}
               <div className="flex items-center justify-center gap-2 my-5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -711,7 +695,6 @@ export default function LiveChatPage() {
                 ))}
               </div>
 
-              {/* Feedback Comment */}
               <div className="mb-5">
                 <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
                   Kritik & Saran untuk Petugas (Opsional)
@@ -725,7 +708,6 @@ export default function LiveChatPage() {
                 />
               </div>
 
-              {/* Modal Buttons */}
               <div className="flex items-center gap-3">
                 <button
                   type="button"

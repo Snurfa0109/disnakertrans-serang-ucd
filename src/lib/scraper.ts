@@ -1,17 +1,4 @@
-/**
- * News Scraper Service
- *
- * Scrapes news from https://disnakertrans.serangkab.go.id/berita
- * Handles pagination, deduplication, content extraction, and cleanup.
- *
- * HTML Structure (verified via live inspection):
- *   List page:   .card-body .about_post .c_ategory a  → category
- *                a[href*="/baca/berita/"] h5           → title
- *   Detail page: .cover_blog img                      → thumbnail
- *                h4.title_blog                        → title
- *                .body_blog .person time              → date
- *                .body_blog.text-justify p            → article paragraphs
- */
+// Scraper berita, lowongan, pelatihan, event, dan dokumen publik
 
 import * as cheerio from 'cheerio';
 import sql from '@/lib/db';
@@ -28,7 +15,6 @@ const BASE_URL = 'https://disnakertrans.serangkab.go.id';
 const NEWS_LIST_URL = `${BASE_URL}/berita`;
 const SOURCE_NAME = 'Disnakertrans Kab. Serang';
 
-// Delay between requests to be polite to the source server
 const REQUEST_DELAY_MS = 1500;
 
 interface ScrapedArticle {
@@ -44,16 +30,11 @@ interface ScrapedArticle {
   date: string;
 }
 
-/**
- * Sleep utility for delay between requests
- */
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Fetch HTML from a URL with error handling and timeout.
- */
+// Fetch HTML with 15s timeout
 async function fetchHTML(url: string): Promise<string> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
@@ -79,18 +60,13 @@ async function fetchHTML(url: string): Promise<string> {
   }
 }
 
-/**
- * Resolve a potentially relative URL to an absolute URL.
- */
 function resolveUrl(href: string): string {
   if (!href) return '';
   if (href.startsWith('http')) return href;
   return `${BASE_URL}${href.startsWith('/') ? '' : '/'}${href}`;
 }
 
-/**
- * Scrape the news listing page to extract article links and basic metadata.
- */
+// Scrape news list page
 async function scrapeNewsListPage(page = 1): Promise<{
   articles: { title: string; date: string; category: string; source_url: string; thumbnail: string }[];
   hasNextPage: boolean;
@@ -103,7 +79,6 @@ async function scrapeNewsListPage(page = 1): Promise<{
 
   const articles: { title: string; date: string; category: string; source_url: string; thumbnail: string }[] = [];
 
-  // Each news card in HTML is a .card containing links to /baca/berita/
   $('.card').each((_, cardEl) => {
     const $card = $(cardEl);
     const $link = $card.find('a[href*="/baca/berita/"]').first();
@@ -112,10 +87,8 @@ async function scrapeNewsListPage(page = 1): Promise<{
 
     const source_url = resolveUrl(href);
 
-    // Skip duplicate URLs in this batch
     if (articles.some((a) => a.source_url === source_url)) return;
 
-    // Title: h5.card-title or explicit link title
     let title = $card.find('.card-title, h5').first().text().trim().replace(/\s+/g, ' ');
     if (!title || title.length < 5 || title.toLowerCase() === 'administrator') {
       title = $card.find('a[href*="/baca/berita/"]').last().text().trim().replace(/\s+/g, ' ');
@@ -123,21 +96,18 @@ async function scrapeNewsListPage(page = 1): Promise<{
 
     if (!title || title.length < 5) return;
 
-    // Category
     let category = 'Umum';
     const catText = $card.find('.c_ategory a, .category a, .badge').first().text().trim();
     if (catText && catText.length < 60) {
       category = catText;
     }
 
-    // Date: look for date string inside author info
     let date = new Date().toISOString();
     const dateText = $card.find('.auther_post .txt p, time').first().text().trim();
     if (dateText) {
       date = parseIndonesianDate(dateText);
     }
 
-    // Thumbnail: main image in the card
     let thumbnail = '';
     const imgSrc = $card.find('img.main_img, img').first().attr('src') || '';
     if (imgSrc && !imgSrc.includes('team-2.png')) {
@@ -147,7 +117,6 @@ async function scrapeNewsListPage(page = 1): Promise<{
     articles.push({ title, date, category, source_url, thumbnail });
   });
 
-  // Check for next page link
   const hasNextPage =
     $('a:contains("Next")').length > 0 ||
     $('a[rel="next"]').length > 0 ||
@@ -157,16 +126,7 @@ async function scrapeNewsListPage(page = 1): Promise<{
   return { articles, hasNextPage };
 }
 
-/**
- * Scrape a single article detail page for full content.
- * Verified HTML structure:
- *   .body_blog.text-justify
- *     └ a.href="#" > .person.media   ← author card (skip)
- *     └ div.txt > h4.title_blog      ← title
- *     └ p                            ← article paragraphs (direct children)
- *     └ p ...
- *   .cover_blog > img                ← thumbnail
- */
+// Scrape full article detail page
 async function scrapeArticleDetail(url: string): Promise<{
   content: string;
   thumbnail: string;
@@ -179,7 +139,7 @@ async function scrapeArticleDetail(url: string): Promise<{
   const html = await fetchHTML(url);
   const $ = cheerio.load(html);
 
-  // ── THUMBNAIL ──────────────────────────────────────────────
+  // Thumbnail
   let thumbnail = '';
   const $firstGrid = $('.grid_blog_avatar.list_style').first();
   const coverSrc = $firstGrid.find('.cover_blog img').attr('src') ||
@@ -193,7 +153,7 @@ async function scrapeArticleDetail(url: string): Promise<{
     if (ogImg) thumbnail = resolveUrl(ogImg);
   }
 
-  // ── DATE ───────────────────────────────────────────────────
+  // Date
   let date = '';
   const $timeEl = $('.body_blog.text-justify time, .body_blog time').first();
   if ($timeEl.length) {
@@ -207,7 +167,7 @@ async function scrapeArticleDetail(url: string): Promise<{
     if (dateMatch) date = parseIndonesianDate(dateMatch[1]);
   }
 
-  // ── TITLE ──────────────────────────────────────────────────
+  // Title
   let title = '';
   const titleCandidates = [
     '.body_blog.text-justify .txt h4.title_blog',
@@ -221,7 +181,7 @@ async function scrapeArticleDetail(url: string): Promise<{
     if (text.length > 5) { title = text; break; }
   }
 
-  // ── CONTENT ────────────────────────────────────────────────
+  // Content
   let content = '';
   const $contentEl = $('.body_blog.text-justify').first();
   if ($contentEl.length) {
@@ -278,17 +238,11 @@ async function scrapeArticleDetail(url: string): Promise<{
   return { content, thumbnail, date, category: 'Umum', title };
 }
 
-/**
- * Check if an article already exists in the database by source_url.
- */
 async function articleExists(sourceUrl: string): Promise<boolean> {
   const rows = await sql`SELECT id FROM news WHERE source_url = ${sourceUrl} LIMIT 1`;
   return rows.length > 0;
 }
 
-/**
- * Insert a scraped article into the database.
- */
 async function insertArticle(article: ScrapedArticle): Promise<void> {
   await sql`
     INSERT INTO news (title, slug, description, summary, content, thumbnail, category, source_url, source_name, date, created_at, updated_at)
@@ -301,12 +255,7 @@ async function insertArticle(article: ScrapedArticle): Promise<void> {
   `;
 }
 
-/**
- * Main scraper function — orchestrates the full scraping pipeline.
- *
- * @param maxPages - Maximum number of listing pages to scrape (default: 2)
- * @returns The number of new articles added
- */
+// Main news scraper pipeline
 export async function scrapeNews(maxPages = 2): Promise<{
   newArticles: number;
   totalScraped: number;
@@ -326,19 +275,14 @@ export async function scrapeNews(maxPages = 2): Promise<{
         totalScraped++;
 
         try {
-          // Skip if already in database (deduplication by source_url)
           if (await articleExists(article.source_url)) {
             console.log(`[Scraper] Skipping duplicate: ${article.title}`);
             continue;
           }
 
-          // Delay between requests
           await sleep(REQUEST_DELAY_MS);
-
-          // Fetch the full article content
           const detail = await scrapeArticleDetail(article.source_url);
 
-          // Build the full article object
           const articleTitle = detail.title || article.title;
           const plainContent = detail.content.replace(/<[^>]*>/g, '');
 
@@ -356,7 +300,6 @@ export async function scrapeNews(maxPages = 2): Promise<{
             date: article.date || detail.date,
           };
 
-          // Insert into database
           await insertArticle(fullArticle);
           newArticles++;
           console.log(`[Scraper] ✓ Added: ${fullArticle.title}`);
@@ -367,10 +310,7 @@ export async function scrapeNews(maxPages = 2): Promise<{
         }
       }
 
-      // Stop if no more pages
       if (!hasNextPage || page >= maxPages) break;
-
-      // Delay before fetching next page
       await sleep(REQUEST_DELAY_MS);
     }
   } catch (error) {
@@ -379,7 +319,6 @@ export async function scrapeNews(maxPages = 2): Promise<{
     errors.push(msg);
   }
 
-  // Invalidate cache after new data
   if (newArticles > 0) {
     cache.invalidateByPrefix('news:');
     console.log(`[Scraper] Cache invalidated after adding ${newArticles} new articles`);
@@ -390,15 +329,13 @@ export async function scrapeNews(maxPages = 2): Promise<{
   return { newArticles, totalScraped, errors };
 }
 
-/**
- * Scrape job vacancies from KarirHub Kemnaker (Banten Province) & SISKOP2MI BP2MI (Luar Negeri)
- */
+// Scrape domestic (KarirHub) & overseas (BP2MI) jobs
 export async function scrapeLowongan(): Promise<{ count: number; errors: string[] }> {
   console.log('[Scraper] Fetching domestic job vacancies from KarirHub Kemnaker (Banten Province)');
   const errors: string[] = [];
   let count = 0;
 
-  // 1. Fetch live Domestic Jobs from KarirHub Kemnaker (Banten Province)
+  // Domestic jobs: KarirHub Kemnaker (Banten)
   try {
     const appId = 'FBT7DBIQJ8';
     const apiKey = 'alps_765d4cb775b917a5937ef9e20218b5e5300e4d9045bcb914';
@@ -473,7 +410,7 @@ export async function scrapeLowongan(): Promise<{ count: number; errors: string[
     errors.push(msg);
   }
 
-  // 2. Fetch live International Jobs from SISKOP2MI BP2MI (https://siskop2mi.bp2mi.go.id/lowongan/list)
+  // Overseas jobs: SISKOP2MI BP2MI
   try {
       const maxRecords = 30;
       const bp2miRecords: any[] = [];
@@ -555,20 +492,17 @@ export async function scrapeLowongan(): Promise<{ count: number; errors: string[
   return { count, errors };
 }
 
-/**
- * Scrape trainings from Kemnaker Skillhub (Banten Province filter) & Karir Serang
- */
+// Scrape trainings from Skillhub Kemnaker & Karir Serang
 export async function scrapeTrainings(): Promise<{ count: number; errors: string[] }> {
   console.log('[Scraper] Fetching trainings from Kemnaker Skillhub (Banten) & Karir Serang');
   const errors: string[] = [];
   let count = 0;
 
-  // 1. Fetch live Banten training programs directly from Kemnaker Skillhub (Algolia API)
+  // Kemnaker Skillhub (Banten UUID)
   try {
     const appId = 'FBT7DBIQJ8';
     const apiKey = 'alps_765d4cb775b917a5937ef9e20218b5e5300e4d9045bcb914';
     const kemnakerAlgoliaUrl = 'https://api.algolia.kemnaker.go.id/1/indexes/*/queries';
-    // Banten Province UUID filter: 3165c146-2174-4ab7-91e9-948fc4ef97ea
     const bantenProvinceFilter = 'locations:province:3165c146-2174-4ab7-91e9-948fc4ef97ea';
 
     const body = {
@@ -626,7 +560,7 @@ export async function scrapeTrainings(): Promise<{ count: number; errors: string
     errors.push(msg);
   }
 
-  // 2. Fetch trainings from Karir Serang
+  // Karir Serang trainings
   try {
     const html = await fetchHTML('https://karir.serangkab.go.id/trainings');
     const $ = cheerio.load(html);
@@ -685,9 +619,7 @@ export async function scrapeTrainings(): Promise<{ count: number; errors: string
   return { count, errors };
 }
 
-/**
- * Scrape events from Kemnaker Job Fair (https://jobfair.kemnaker.go.id/web/events)
- */
+// Scrape Kemnaker Job Fair events
 export async function scrapeEvents(): Promise<{ count: number; errors: string[] }> {
   console.log('[Scraper] Fetching events from https://jobfair.kemnaker.go.id/web/events');
   const errors: string[] = [];
@@ -754,9 +686,7 @@ export async function scrapeEvents(): Promise<{ count: number; errors: string[] 
   return { count, errors };
 }
 
-/**
- * Scrape official public documents from https://disnakertrans.serangkab.go.id/dokumen
- */
+// Scrape public documents from Disnakertrans Serang
 export async function scrapeDokumenPublik(): Promise<{ count: number; errors: string[] }> {
   console.log('[Scraper] Fetching public documents from https://disnakertrans.serangkab.go.id/search/document');
   const errors: string[] = [];

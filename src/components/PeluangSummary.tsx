@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Calendar, Briefcase, GraduationCap, MapPin, ArrowRight, ExternalLink, Clock, Building2, Layers, TrendingUp } from 'lucide-react';
+import { Calendar, Briefcase, GraduationCap, MapPin, ArrowRight, Clock, Building2, Layers, TrendingUp } from 'lucide-react';
 import { PelatihanItem, LowonganItem, EventItem } from '@/components/AgendaHub';
 
 interface PeluangSummaryProps {
@@ -14,7 +14,6 @@ interface PeluangSummaryProps {
 export default function PeluangSummary({ pelatihanList = [], lowonganList = [], eventList = [] }: PeluangSummaryProps) {
   const [logoFailed, setLogoFailed] = useState(false);
 
-  // Take 1 item from each category
   const topJob = lowonganList[0] || null;
   const topPelatihan = pelatihanList[0] || null;
   const topEvent = (eventList.length > 0 ? eventList : [
@@ -39,7 +38,6 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
 
   return (
     <div className="w-full">
-      {/* ── Section Header ── */}
       <div className="text-center max-w-2xl mx-auto mb-10">
         <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-3.5 py-1 rounded-full text-xs font-semibold text-[#D4AF37] uppercase tracking-wider mb-3">
           <Layers className="w-3.5 h-3.5" />
@@ -53,14 +51,13 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
         </p>
       </div>
 
-      {/* ── 3 Clean & Balanced Cards Grid ── */}
+      {/* Summary cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 items-stretch">
 
-        {/* CARD 1: LOWONGAN KERJA */}
+        {/* Lowongan */}
         {topJob ? (
           <div className="bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 rounded-2xl p-6 flex flex-col justify-between transition-all shadow-sm h-full">
             <div>
-              {/* Header Icon + Badge + Company */}
               <div className="flex items-center gap-3.5 mb-4">
                 <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0 overflow-hidden">
                   {topJob.logo_url && !logoFailed ? (
@@ -82,12 +79,10 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
                 </div>
               </div>
 
-              {/* Title with fixed min-height for baseline alignment */}
               <h4 className="text-base font-bold text-white mb-4 leading-snug line-clamp-2 min-h-[44px]">
                 {topJob.title}
               </h4>
 
-              {/* Metadata */}
               <div className="space-y-2 text-xs text-slate-300 mb-6 pt-3 border-t border-slate-700/60">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -104,15 +99,12 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
               </div>
             </div>
 
-            {/* CTA Button */}
-            <a
-              href={topJob.source_url || "https://karirhub.kemnaker.go.id/lowongan-dalam-negeri/lowongan"}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={`/lowongan/${topJob.id}`}
               className="w-full py-2.5 px-4 bg-white/5 hover:bg-blue-600 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition-all border border-white/10 hover:border-blue-600"
             >
-              Lihat Detail Lowongan <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+              Lihat Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
           </div>
         ) : (
           <div className="bg-slate-800/40 border border-slate-700/60 rounded-2xl p-6 text-center text-slate-400 flex items-center justify-center text-xs h-full min-h-[260px]">
@@ -120,11 +112,10 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
           </div>
         )}
 
-        {/* CARD 2: PELATIHAN KERJA */}
+        {/* Pelatihan */}
         {topPelatihan ? (
           <div className="bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 rounded-2xl p-6 flex flex-col justify-between transition-all shadow-sm h-full">
             <div>
-              {/* Header Icon + Badge + Source */}
               <div className="flex items-center gap-3.5 mb-4">
                 <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                   <GraduationCap className="w-5 h-5" />
@@ -137,12 +128,10 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
                 </div>
               </div>
 
-              {/* Title with fixed min-height for baseline alignment */}
               <h4 className="text-base font-bold text-white mb-4 leading-snug line-clamp-2 min-h-[44px]">
                 {topPelatihan.title}
               </h4>
 
-              {/* Metadata */}
               <div className="space-y-2 text-xs text-slate-300 mb-6 pt-3 border-t border-slate-700/60">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -159,12 +148,11 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
               </div>
             </div>
 
-            {/* CTA Button */}
             <Link
-              href="/pelatihan"
+              href={`/pelatihan/${topPelatihan.id}`}
               className="w-full py-2.5 px-4 bg-white/5 hover:bg-emerald-600 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition-all border border-white/10 hover:border-emerald-600"
             >
-              Detail Pelatihan <ArrowRight className="w-3.5 h-3.5" />
+              Detail &amp; Cara Daftar <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         ) : (
@@ -173,11 +161,10 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
           </div>
         )}
 
-        {/* CARD 3: EVENT / JOB FAIR */}
+        {/* Event */}
         {topEvent && (
           <div className="bg-slate-800/80 border border-slate-700/80 hover:border-slate-600 rounded-2xl p-6 flex flex-col justify-between transition-all shadow-sm h-full">
             <div>
-              {/* Header Icon + Badge + Type */}
               <div className="flex items-center gap-3.5 mb-4">
                 <div className="w-11 h-11 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0">
                   <Calendar className="w-5 h-5" />
@@ -190,12 +177,10 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
                 </div>
               </div>
 
-              {/* Title with fixed min-height for baseline alignment */}
               <h4 className="text-base font-bold text-white mb-4 leading-snug line-clamp-2 min-h-[44px]">
                 {topEvent.title}
               </h4>
 
-              {/* Metadata */}
               <div className="space-y-2 text-xs text-slate-300 mb-6 pt-3 border-t border-slate-700/60">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -212,7 +197,6 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
               </div>
             </div>
 
-            {/* CTA Button */}
             <Link
               href="/peluang"
               className="w-full py-2.5 px-4 bg-white/5 hover:bg-indigo-600 text-white font-semibold rounded-xl text-xs flex items-center justify-center gap-2 transition-all border border-white/10 hover:border-indigo-600"
@@ -223,7 +207,7 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
         )}
       </div>
 
-      {/* ── Acuan Resmi UMK Serang 2026 (Integrated UCD Contextual Banner) ── */}
+      {/* UMK Serang 2026 banner */}
       <div className="mb-8 p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
         <div className="flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-xl bg-[#FBBF24]/10 border border-[#FBBF24]/20 text-[#FBBF24] flex items-center justify-center shrink-0">
@@ -255,7 +239,6 @@ export default function PeluangSummary({ pelatihanList = [], lowonganList = [], 
         </Link>
       </div>
 
-      {/* ── Main Action Button: Lihat Semua Peluang ── */}
       <div className="text-center">
         <Link
           href="/peluang"

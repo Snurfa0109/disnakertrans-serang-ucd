@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import {
   Plus, Trash2, Calendar, Clock, Search, X, RefreshCw, Pencil,
-  ImagePlus, Save, Link2, Check, AlertCircle, Newspaper, Filter,
+  ImagePlus, Save, Link2, Check, AlertCircle, Newspaper,
   ChevronLeft, ChevronRight, Tag,
 } from "lucide-react";
 
@@ -392,7 +392,7 @@ export default function AdminNewsPage() {
         )}
       </div>
 
-      {/* ── MODAL: Create / Edit ── */}
+      {/* Create / Edit modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { ClipboardList, Search, Filter, RefreshCw, User, Clock, Shield, Pencil, Trash2, LogIn, LogOut, Upload, Download, Eye, X } from "lucide-react";
+import { ClipboardList, RefreshCw, Clock, Pencil, Trash2, LogIn, LogOut, Upload, Download, Eye } from "lucide-react";
 
 interface AuditLog {
   id: number; actor_id: number | null; actor_name: string; actor_role: string;

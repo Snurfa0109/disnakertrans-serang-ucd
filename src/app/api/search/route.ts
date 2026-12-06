@@ -27,7 +27,7 @@ export async function GET(request: Request) {
 
     const results: SearchResultItem[] = [];
 
-    // 1. SEARCH BERITA / NEWS
+    // Search news
     try {
       let newsItems: any[] = [];
       try {
@@ -41,9 +41,7 @@ export async function GET(request: Request) {
           LIMIT 8
         `;
         if (Array.isArray(rows) && rows.length > 0) newsItems = rows;
-      } catch {
-        // DB fallback
-      }
+      } catch {}
 
       if (newsItems.length === 0 && Array.isArray(newsBackup)) {
         newsItems = newsBackup.filter((n: any) =>
@@ -68,7 +66,7 @@ export async function GET(request: Request) {
       console.error('[Search API] News search error:', err);
     }
 
-    // 2. SEARCH LOWONGAN / PELUANG KERJA
+    // Search job vacancies
     try {
       let lowonganItems: any[] = [];
       const isJobKeyword = query.includes('peluang') || query.includes('loker') || query.includes('kerja') || query.includes('lowongan') || query.includes('karir');
@@ -87,9 +85,7 @@ export async function GET(request: Request) {
           LIMIT 8
         `;
         if (Array.isArray(rows) && rows.length > 0) lowonganItems = rows;
-      } catch {
-        // DB fallback
-      }
+      } catch {}
 
       if (lowonganItems.length === 0 && Array.isArray(lowonganBackup)) {
         if (isJobKeyword) {
@@ -109,7 +105,7 @@ export async function GET(request: Request) {
           id: `lowongan-${item.id}`,
           title: `${item.title} — ${item.company}`,
           description: `${item.location || 'Kab. Serang'} • ${item.job_type || 'Full Time'} • Pendidikan: ${item.education || 'SMA/SMK'}`,
-          href: '/peluang#lowongan',
+          href: `/lowongan/${item.id}`,
           category: 'Lowongan',
         });
       }
@@ -117,7 +113,7 @@ export async function GET(request: Request) {
       console.error('[Search API] Lowongan search error:', err);
     }
 
-    // 3. SEARCH JADWAL PELATIHAN
+    // Search trainings
     try {
       let pelatihanItems: any[] = [];
       const isPelatihanKeyword = query.includes('agenda') || query.includes('jadwal') || query.includes('pelatihan') || query.includes('kursus') || query.includes('diklat') || query.includes('blk');
@@ -135,9 +131,7 @@ export async function GET(request: Request) {
           LIMIT 6
         `;
         if (Array.isArray(rows) && rows.length > 0) pelatihanItems = rows;
-      } catch {
-        // DB fallback
-      }
+      } catch {}
 
       if (pelatihanItems.length === 0 && Array.isArray(pelatihanBackup)) {
         if (isPelatihanKeyword) {
@@ -155,7 +149,7 @@ export async function GET(request: Request) {
           id: `pelatihan-${item.id}`,
           title: `Pelatihan: ${item.title}`,
           description: `${item.location || 'BLK Kab. Serang'} • Jadwal: ${item.date || 'Tersedia'}`,
-          href: '/peluang#agenda',
+          href: `/pelatihan/${item.id}`,
           category: 'Pelatihan',
         });
       }
@@ -163,7 +157,7 @@ export async function GET(request: Request) {
       console.error('[Search API] Pelatihan search error:', err);
     }
 
-    // 4. SEARCH EVENTS / AGENDA
+    // Search events
     try {
       let eventItems: any[] = [];
       const isAgendaKeyword = query.includes('agenda') || query.includes('event') || query.includes('acara') || query.includes('job fair') || query.includes('kegiatan');
@@ -182,9 +176,7 @@ export async function GET(request: Request) {
           LIMIT 6
         `;
         if (Array.isArray(rows) && rows.length > 0) eventItems = rows;
-      } catch {
-        // DB fallback
-      }
+      } catch {}
 
       if (eventItems.length === 0 && Array.isArray(eventsBackup)) {
         if (isAgendaKeyword) {
@@ -211,7 +203,7 @@ export async function GET(request: Request) {
       console.error('[Search API] Event search error:', err);
     }
 
-    // 5. SEARCH DOKUMEN PUBLIK
+    // Search public documents
     try {
       let docItems: any[] = [];
       try {
@@ -228,9 +220,7 @@ export async function GET(request: Request) {
           LIMIT 6
         `;
         if (Array.isArray(rows) && rows.length > 0) docItems = rows;
-      } catch {
-        // DB fallback
-      }
+      } catch {}
 
       for (const item of docItems) {
         results.push({
@@ -245,7 +235,7 @@ export async function GET(request: Request) {
       console.error('[Search API] Document search error:', err);
     }
 
-    // Filter by category if requested
+    // Apply category filter
     const filteredResults = categoryFilter === 'all'
       ? results
       : results.filter(r => r.category.toLowerCase() === categoryFilter.toLowerCase());

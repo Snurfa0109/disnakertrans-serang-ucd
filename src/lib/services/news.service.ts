@@ -1,9 +1,4 @@
-/**
- * News Service — Business logic layer for news data.
- *
- * Handles querying, filtering, searching, and pagination.
- * All responses go through the cache layer for performance.
- */
+// News service with cache and backup fallback
 
 import sql from '@/lib/db';
 import cache from '@/lib/cache';
@@ -33,9 +28,7 @@ export interface NewsPaginationParams {
   search?: string;
 }
 
-/**
- * Get paginated news list, sorted by date DESC.
- */
+// Get paginated news sorted by date DESC
 export async function getNewsList(params: NewsPaginationParams = {}) {
   const page = Math.max(1, params.page || 1);
   const perPage = Math.min(50, Math.max(1, params.perPage || 10));
@@ -66,7 +59,7 @@ export async function getNewsList(params: NewsPaginationParams = {}) {
     const countResult = await sql.unsafe(`SELECT COUNT(*) AS total FROM news ${where}`, qp);
     total = Number(countResult[0]?.total) || 0;
 
-    // Auto-seed ke DB jika database kosong di Vercel (total < 5)
+    // Auto-seed DB from backup when empty
     if (total < 5 && !params.category && !params.search) {
       try {
         for (const it of newsBackup) {
@@ -89,7 +82,7 @@ export async function getNewsList(params: NewsPaginationParams = {}) {
     console.error('[news.service] DB query failed, using backup:', err);
   }
 
-  // Fallback ke newsBackup jika items masih kosong
+  // Fallback to local JSON backup if DB returns empty
   if (!items || items.length === 0) {
     let filtered = newsBackup as any[];
     if (params.category) {
@@ -109,9 +102,6 @@ export async function getNewsList(params: NewsPaginationParams = {}) {
   return { ...result, page, perPage };
 }
 
-/**
- * Get latest N news items (for homepage).
- */
 export async function getLatestNews(limit = 6): Promise<NewsItem[]> {
   const cacheKey = `news:latest:${limit}`;
   const cached = cache.get<NewsItem[]>(cacheKey);
@@ -130,9 +120,6 @@ export async function getLatestNews(limit = 6): Promise<NewsItem[]> {
   return items;
 }
 
-/**
- * Get a single news item by ID.
- */
 export async function getNewsById(id: number): Promise<NewsItem | null> {
   const cacheKey = `news:id:${id}`;
   const cached = cache.get<NewsItem>(cacheKey);
@@ -152,9 +139,6 @@ export async function getNewsById(id: number): Promise<NewsItem | null> {
   return item || null;
 }
 
-/**
- * Get a single news item by slug.
- */
 export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
   const cacheKey = `news:slug:${slug}`;
   const cached = cache.get<NewsItem>(cacheKey);
@@ -174,16 +158,10 @@ export async function getNewsBySlug(slug: string): Promise<NewsItem | null> {
   return item || null;
 }
 
-/**
- * Search news by title (with pagination).
- */
 export async function searchNews(query: string, page = 1, perPage = 10) {
   return getNewsList({ page, perPage, search: query });
 }
 
-/**
- * Create a news item manually (for admin).
- */
 export async function createNews(data: {
   title: string;
   description: string;
@@ -224,9 +202,6 @@ export async function createNews(data: {
   return Number(result[0].id);
 }
 
-/**
- * Update a news item.
- */
 export async function updateNews(id: number, data: Partial<{
   title: string;
   description: string;
@@ -261,9 +236,6 @@ export async function updateNews(id: number, data: Partial<{
   return result.count > 0;
 }
 
-/**
- * Delete a news item.
- */
 export async function deleteNews(id: number): Promise<boolean> {
   const result = await sql`DELETE FROM news WHERE id = ${id}`;
   cache.invalidateByPrefix('news:');

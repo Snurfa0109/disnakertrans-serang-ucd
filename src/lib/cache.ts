@@ -1,7 +1,4 @@
-/**
- * Simple in-memory cache with TTL support.
- * Avoids redundant DB queries and scraping requests.
- */
+// In-memory TTL cache
 
 interface CacheEntry<T> {
   data: T;
@@ -10,7 +7,7 @@ interface CacheEntry<T> {
 
 class MemoryCache {
   private store = new Map<string, CacheEntry<unknown>>();
-  private defaultTTL: number; // milliseconds
+  private defaultTTL: number;
 
   constructor(defaultTTLSeconds = 300) {
     this.defaultTTL = defaultTTLSeconds * 1000;
@@ -40,10 +37,7 @@ class MemoryCache {
     this.store.delete(key);
   }
 
-  /**
-   * Invalidate all keys matching a prefix pattern.
-   * Useful after new data insertion.
-   */
+  // Invalidate keys matching prefix
   invalidateByPrefix(prefix: string): void {
     for (const key of this.store.keys()) {
       if (key.startsWith(prefix)) {
@@ -61,7 +55,6 @@ class MemoryCache {
   }
 }
 
-// Singleton cache instance
-const cache = new MemoryCache(300); // 5-minute default TTL
+const cache = new MemoryCache(300);
 
 export default cache;

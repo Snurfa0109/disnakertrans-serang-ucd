@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from 'react';
-import { FileText, Download, Eye, X, ExternalLink, Search, Filter, Calendar, FolderCheck, CheckCircle2, ChevronRight } from 'lucide-react';
+import { FileText, Download, Eye, X, ExternalLink, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DokumenItem } from '@/components/DokumenPublikSection';
 
@@ -14,7 +14,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [previewDoc, setPreviewDoc] = useState<DokumenItem | null>(null);
 
-  // Extract unique categories
   const categories = useMemo(() => {
     const cats = new Set<string>();
     initialDocuments.forEach((doc) => {
@@ -23,7 +22,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
     return ['ALL', ...Array.from(cats)];
   }, [initialDocuments]);
 
-  // Filter documents based on search and category
   const filteredDocuments = useMemo(() => {
     return initialDocuments.filter((doc) => {
       const matchesCategory = selectedCategory === 'ALL' || doc.category === selectedCategory;
@@ -55,10 +53,9 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
 
   return (
     <div className="w-full">
-      {/* ── Search & Filter Controls ── */}
+      {/* Search & filter bar */}
       <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 mb-8">
         <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-          {/* Search Input */}
           <div className="relative w-full md:w-96">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
             <input
@@ -78,13 +75,11 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
             )}
           </div>
 
-          {/* Results Counter */}
           <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">
             Menampilkan <span className="font-bold text-gray-900 dark:text-white">{filteredDocuments.length}</span> dari {initialDocuments.length} dokumen
           </div>
         </div>
 
-        {/* Category Pills */}
         <div className="flex flex-wrap items-center gap-2 mt-5 pt-5 border-t border-gray-100 dark:border-gray-700/60">
           <span className="text-xs font-semibold text-gray-400 dark:text-gray-500 mr-1">Kategori:</span>
           {categories.map((cat) => (
@@ -103,7 +98,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
         </div>
       </div>
 
-      {/* ── Empty State ── */}
       {filteredDocuments.length === 0 ? (
         <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-16 text-center shadow-sm border border-gray-100 dark:border-gray-700">
           <FileText className="w-12 h-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
@@ -122,7 +116,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
           </button>
         </div>
       ) : (
-        /* ── Documents Grid ── */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredDocuments.map((doc) => (
             <div
@@ -130,7 +123,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
               className="bg-white dark:bg-[#1E293B] rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col justify-between group"
             >
               <div>
-                {/* Top Badge & Size */}
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className={`text-[9px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${getCategoryBadgeColor(doc.category)}`}>
                     {doc.category}
@@ -140,18 +132,15 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
                   </span>
                 </div>
 
-                {/* Title */}
                 <h3 className="text-sm font-bold text-gray-900 dark:text-white line-clamp-2 leading-snug group-hover:text-[#1E3A8A] dark:group-hover:text-[#93C5FD] transition-colors mb-2">
                   {doc.title}
                 </h3>
 
-                {/* Description */}
                 <p className="text-xs text-gray-500 dark:text-gray-400 line-clamp-3 leading-relaxed mb-5">
                   {doc.description || 'Dokumen publik resmi Dinas Tenaga Kerja dan Transmigrasi Kabupaten Serang.'}
                 </p>
               </div>
 
-              {/* Footer Actions */}
               <div className="pt-4 border-t border-gray-100 dark:border-gray-700/60 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-gray-400 dark:text-gray-500">
                   {doc.date}
@@ -185,7 +174,7 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
         </div>
       )}
 
-      {/* ── Document Preview Modal (Baca Tanpa Harus Download) ── */}
+      {/* Document preview modal */}
       <AnimatePresence>
         {previewDoc && (
           <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md pt-20 sm:pt-6">
@@ -196,7 +185,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
               transition={{ duration: 0.2 }}
               className="bg-white dark:bg-[#1E293B] rounded-2xl shadow-2xl w-full max-w-5xl h-[85vh] max-h-[850px] flex flex-col overflow-hidden border border-gray-200 dark:border-gray-700 relative z-10"
             >
-              {/* Modal Header */}
               <div className="px-5 py-3.5 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-4 bg-gray-50 dark:bg-[#0F172A] shrink-0">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
@@ -238,7 +226,6 @@ export default function DokumenExplorer({ initialDocuments }: DokumenExplorerPro
                 </div>
               </div>
 
-              {/* Modal Body: Embedded PDF Viewer with Fallback Helper */}
               <div className="flex-1 bg-gray-100 dark:bg-gray-900 p-2 sm:p-4 overflow-hidden relative flex flex-col">
                 <div className="bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800 rounded-xl px-4 py-2 mb-2 flex items-center justify-between gap-3 text-xs text-blue-800 dark:text-blue-200 shrink-0">
                   <span className="truncate">

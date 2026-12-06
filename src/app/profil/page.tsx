@@ -1,4 +1,4 @@
-import { Target, CheckCircle2, GraduationCap, Briefcase, FileText, Users, Search, Handshake, Compass, Download, Building2, ClipboardList } from "lucide-react";
+import { CheckCircle2, GraduationCap, Briefcase, FileText, Users, Search, Handshake, Compass, Building2 } from "lucide-react";
 import { getSiteContentByKey } from "@/lib/services/content.service";
 
 export const revalidate = 120;
@@ -60,7 +60,6 @@ async function getProfilData() {
 export default async function ProfilPage() {
     const data = await getProfilData();
 
-    // Fetch CMS content for dynamic sections
     const [
         sambutanNama,
         sambutanJabatan,
@@ -75,7 +74,7 @@ export default async function ProfilPage() {
 
     return (
         <div className="min-h-screen pb-0 w-full flex flex-col bg-white dark:bg-[#0B1120]">
-            {/* Hero Section - Ringkas & Berpusat pada Kebutuhan Pengguna (UCD) */}
+            {/* Hero */}
             <section className="relative pt-[104px] pb-8 sm:pt-28 sm:pb-10 lg:pt-30 lg:pb-10 bg-[#0A192F] overflow-hidden text-white border-b border-white/10">
                 <div className="absolute inset-0 z-0 pointer-events-none">
                     <img src="/images/banner-pamarayan.jpg" alt="Bendung Pamarayan Lama Kabupaten Serang" className="w-full h-full object-cover opacity-25 mix-blend-luminosity" />
@@ -95,7 +94,7 @@ export default async function ProfilPage() {
                             Mengenal visi, misi, tugas pokok, fungsi, serta struktur organisasi tata kerja Dinas Tenaga Kerja dan Transmigrasi Kabupaten Serang.
                         </p>
 
-                        {/* Quick Anchor Navigation (Pintasan Langsung - UCD Task Efficiency) */}
+                        {/* Quick anchor nav */}
                         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[11px] sm:text-xs">
                             <a href="#sambutan" className="bg-white/10 hover:bg-white/20 text-white/90 hover:text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg border border-white/15 transition-all">
                                 Sambutan Kadis
@@ -117,12 +116,11 @@ export default async function ProfilPage() {
                 </div>
             </section>
 
-            {/* Sambutan Kepala Dinas — Dibuat Proporsional & Elegan (Serasi dengan Komitmen Bupati di Beranda) */}
+            {/* Sambutan kepala dinas */}
             <section id="sambutan" className="py-10 md:py-14 bg-white dark:bg-[#111827] scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="bg-gradient-to-br from-[#F8FAFC] via-[#F1F5F9] to-[#EFF6FF] dark:from-[#1E293B] dark:via-[#131F37] dark:to-[#0F172A] rounded-3xl p-6 sm:p-8 lg:p-10 border border-blue-100 dark:border-gray-700/80 shadow-md">
                         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                            {/* Foto Kepala Dinas — Kompak & Terbingkai Rapi */}
                             <div className="lg:col-span-4 flex justify-center">
                                 <div className="w-full max-w-[280px] sm:max-w-[300px] rounded-2xl overflow-hidden shadow-xl border-4 border-white dark:border-gray-700 bg-white dark:bg-[#1E293B]">
                                     <div className="aspect-[4/5] overflow-hidden bg-gray-100 dark:bg-gray-800">
@@ -141,7 +139,6 @@ export default async function ProfilPage() {
                                 </div>
                             </div>
 
-                            {/* Teks Sambutan & Komitmen */}
                             <div className="lg:col-span-8 text-left space-y-4">
                                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#1E3A8A]/10 dark:bg-white/10 px-3.5 py-1 text-[11px] font-bold text-[#1E3A8A] dark:text-[#93C5FD] tracking-wider uppercase">
                                     <span className="w-1.5 h-1.5 rounded-full bg-[#1E3A8A] dark:bg-[#93C5FD]" />
@@ -172,12 +169,11 @@ export default async function ProfilPage() {
                 </div>
             </section>
 
-            {/* Visi & Misi Section */}
+            {/* Visi & misi */}
             <section id="visi-misi" className="py-14 sm:py-16 bg-[#F8FAFC] dark:bg-[#0B1120] scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
                         
-                        {/* Visi */}
                         <div className="w-full lg:w-5/12">
                             <div className="flex items-center gap-4 mb-8">
                                 <div className="w-12 h-0.5 bg-[#B45309]"></div>
@@ -199,7 +195,6 @@ export default async function ProfilPage() {
                             </div>
                         </div>
 
-                        {/* Misi */}
                         <div className="w-full lg:w-7/12">
                             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-8 lg:mt-[52px]">Misi Utama</h2>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -221,7 +216,7 @@ export default async function ProfilPage() {
                 </div>
             </section>
 
-            {/* Tugas & Fungsi Pokok Section */}
+            {/* Tugas & fungsi pokok */}
             <section id="tupoksi" className="py-14 sm:py-16 bg-[#0A192F] text-white scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="max-w-2xl mb-4">
@@ -233,7 +228,6 @@ export default async function ProfilPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
-                        {/* Tugas Pokok */}
                         <div className="p-8 lg:p-10 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
                             <div className="flex items-center gap-4 mb-6">
                                 <span className="text-[#FBBF24] font-bold text-3xl opacity-80">A</span>
@@ -251,7 +245,6 @@ export default async function ProfilPage() {
                             </ul>
                         </div>
 
-                        {/* Fungsi */}
                         <div className="p-8 lg:p-10 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 transition-colors">
                             <div className="flex items-center gap-4 mb-6">
                                 <span className="text-[#FBBF24] font-bold text-3xl opacity-80">B</span>
@@ -284,7 +277,7 @@ export default async function ProfilPage() {
                 </div>
             </section>
 
-            {/* Struktur Bidang */}
+            {/* Struktur bidang */}
             <section id="bidang" className="py-14 sm:py-16 bg-[#F8FAFC] dark:bg-[#0B1120] scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12 text-center">
                     <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-4">Struktur Bidang</h2>
@@ -310,7 +303,7 @@ export default async function ProfilPage() {
                 </div>
             </section>
 
-            {/* Struktur Organisasi */}
+            {/* Struktur organisasi */}
             <section id="struktur" className="py-14 sm:py-16 bg-white dark:bg-[#111827] border-t border-gray-100 dark:border-gray-800 scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
@@ -329,169 +322,107 @@ export default async function ProfilPage() {
                         </div>
                         
                         <div className="relative min-w-[1000px]" style={{ height: '720px' }}>
-                            {/* SVG Lines Layer */}
+                            {/* Connector lines */}
                             <svg className="absolute inset-0 w-full h-full" style={{ zIndex: 0 }}>
-                                {/* Kepala Dinas to center junction */}
                                 <line x1="50%" y1="60" x2="50%" y2="100" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Center junction horizontal line (Kepala to left KJF and right Sekretaris) */}
                                 <line x1="15%" y1="100" x2="75%" y2="100" stroke="#94A3B8" strokeWidth="2" strokeDasharray="8,5" />
-                                
-                                {/* Down to Kelompok Jabatan Fungsional (left) */}
                                 <line x1="15%" y1="100" x2="15%" y2="120" stroke="#94A3B8" strokeWidth="2" strokeDasharray="8,5" />
-                                
-                                {/* Down to Sekretaris (right) */}
                                 <line x1="75%" y1="100" x2="75%" y2="120" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Sekretaris down to junction for sub-units */}
                                 <line x1="75%" y1="175" x2="75%" y2="210" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Horizontal line under Sekretaris for 3 sub-units */}
                                 <line x1="52%" y1="210" x2="94%" y2="210" stroke="#94A3B8" strokeWidth="2" strokeDasharray="8,5" />
-                                
-                                {/* Down to KJF under Sekretaris */}
                                 <line x1="52%" y1="210" x2="52%" y2="230" stroke="#94A3B8" strokeWidth="2" strokeDasharray="8,5" />
-                                
-                                {/* Down to Sub Bidang Umum */}
                                 <line x1="73%" y1="210" x2="73%" y2="230" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Down to Sub Bagian Program */}
                                 <line x1="94%" y1="210" x2="94%" y2="230" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Kepala Dinas down to Bidang junction - vertical from center */}
                                 <line x1="50%" y1="100" x2="50%" y2="340" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Horizontal line connecting 3 Bidang */}
                                 <line x1="16%" y1="340" x2="84%" y2="340" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Down to Bidang 1 */}
                                 <line x1="16%" y1="340" x2="16%" y2="360" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Down to Bidang 2 */}
                                 <line x1="50%" y1="340" x2="50%" y2="360" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Down to Bidang 3 */}
                                 <line x1="84%" y1="340" x2="84%" y2="360" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Bidang 1 down to KJF */}
                                 <line x1="16%" y1="430" x2="16%" y2="455" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Bidang 2 down to KJF */}
                                 <line x1="50%" y1="430" x2="50%" y2="455" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Bidang 3 down to KJF */}
                                 <line x1="84%" y1="430" x2="84%" y2="455" stroke="#94A3B8" strokeWidth="2" />
-                                
-                                {/* Center vertical down to UPTD */}
                                 <line x1="50%" y1="520" x2="50%" y2="580" stroke="#94A3B8" strokeWidth="2" />
                             </svg>
-                            
-                            {/* Nodes Layer */}
+
+                            {/* Org nodes */}
                             <div className="relative" style={{ zIndex: 1 }}>
-                                
-                                {/* Kepala Dinas */}
                                 <div className="absolute" style={{ top: '0px', left: '50%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#0E7490] to-[#0891B2] text-white px-6 py-4 rounded-lg text-center shadow-lg w-[280px]">
                                         <p className="text-[10px] tracking-widest uppercase font-bold text-cyan-100 mb-1">Kepala Dinas</p>
                                         <h4 className="font-bold text-xs leading-tight">Tenaga Kerja dan Transmigrasi</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Kelompok Jabatan Fungsional (Left - dashed) */}
                                 <div className="absolute" style={{ top: '120px', left: '15%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-white text-gray-700 px-4 py-3 rounded-lg text-center w-[185px] shadow-sm border-2 border-gray-300">
                                         <p className="text-[9px] tracking-widest uppercase font-bold text-gray-500 mb-0.5">Kelompok Jabatan</p>
                                         <h4 className="font-bold text-[11px]">Fungsional</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Sekretaris (Right) */}
                                 <div className="absolute" style={{ top: '120px', left: '75%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#0E7490] to-[#06B6D4] text-white px-5 py-4 rounded-lg text-center w-[185px] shadow-md">
                                         <p className="text-[10px] tracking-widest uppercase font-bold text-cyan-100">Sekretaris</p>
                                     </div>
                                 </div>
-                                
-                                {/* KJF under Sekretaris */}
                                 <div className="absolute" style={{ top: '230px', left: '52%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#0E7490] to-[#0891B2] text-white px-3 py-2.5 rounded-lg text-center w-[170px] shadow-sm">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Kelompok Jabatan</p>
                                         <h4 className="font-bold text-[10px]">Fungsional</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Sub Bidang Umum dan Kepegawaian */}
                                 <div className="absolute" style={{ top: '230px', left: '73%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] text-white px-3 py-2.5 rounded-lg text-center w-[170px] shadow-sm">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Sub Bidang</p>
                                         <h4 className="font-bold text-[10px]">Umum dan Kepegawaian</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Sub Bagian Program dan Evaluasi */}
                                 <div className="absolute" style={{ top: '230px', left: '94%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] text-white px-3 py-2.5 rounded-lg text-center w-[170px] shadow-sm">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Sub Bagian</p>
                                         <h4 className="font-bold text-[10px]">Program dan Evaluasi</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Bidang 1: Pembinaan dan Penempatan Tenaga Kerja */}
                                 <div className="absolute" style={{ top: '360px', left: '16%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-b from-[#0E7490] to-[#0891B2] text-white p-4 rounded-lg text-center w-[220px] shadow-md">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-1">Bidang</p>
                                         <h4 className="font-bold text-[10px] leading-tight">Pembinaan dan Penempatan Tenaga Kerja</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Bidang 2: Pelatihan dan Produktivitas Tenaga Kerja */}
                                 <div className="absolute" style={{ top: '360px', left: '50%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-b from-[#0E7490] to-[#0891B2] text-white p-4 rounded-lg text-center w-[220px] shadow-md">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-1">Bidang</p>
                                         <h4 className="font-bold text-[10px] leading-tight">Pelatihan dan Produktivitas Tenaga Kerja</h4>
                                     </div>
                                 </div>
-                                
-                                {/* Bidang 3: Hubungan Industrial dan Layanan Sosial */}
                                 <div className="absolute" style={{ top: '360px', left: '84%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-b from-[#0E7490] to-[#0891B2] text-white p-4 rounded-lg text-center w-[220px] shadow-md">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-1">Bidang</p>
                                         <h4 className="font-bold text-[10px] leading-tight">Hubungan Industrial dan Layanan Sosial Tenaga Kerja</h4>
                                     </div>
                                 </div>
-                                
-                                {/* KJF under Bidang 1 */}
                                 <div className="absolute" style={{ top: '455px', left: '16%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] text-white px-3 py-2.5 rounded-lg text-center w-[200px] shadow-sm">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Kelompok Jabatan</p>
                                         <h4 className="font-bold text-[10px]">Fungsional</h4>
                                     </div>
                                 </div>
-                                
-                                {/* KJF under Bidang 2 */}
                                 <div className="absolute" style={{ top: '455px', left: '50%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] text-white px-3 py-2.5 rounded-lg text-center w-[200px] shadow-sm">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Kelompok Jabatan</p>
                                         <h4 className="font-bold text-[10px]">Fungsional</h4>
                                     </div>
                                 </div>
-                                
-                                {/* KJF under Bidang 3 */}
                                 <div className="absolute" style={{ top: '455px', left: '84%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#06B6D4] to-[#22D3EE] text-white px-3 py-2.5 rounded-lg text-center w-[200px] shadow-sm">
                                         <p className="text-[8px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Kelompok Jabatan</p>
                                         <h4 className="font-bold text-[10px]">Fungsional</h4>
                                     </div>
                                 </div>
-                                
-                                {/* UPTD Dinas */}
                                 <div className="absolute" style={{ top: '580px', left: '50%', transform: 'translateX(-50%)' }}>
                                     <div className="bg-gradient-to-r from-[#0E7490] to-[#0891B2] text-white px-6 py-3.5 rounded-lg text-center w-[220px] shadow-md">
                                         <p className="text-[9px] tracking-widest uppercase font-bold text-cyan-100 mb-0.5">Unit Pelaksana Teknis</p>
                                         <h4 className="font-bold text-sm">UPTD DINAS</h4>
                                     </div>
                                 </div>
-                                
                             </div>
                         </div>
                     </div>

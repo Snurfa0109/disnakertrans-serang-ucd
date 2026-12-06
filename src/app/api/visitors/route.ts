@@ -7,7 +7,7 @@ function getTodayDate() {
   return new Date().toISOString().split('T')[0];
 }
 
-// Paths that must NEVER be counted as visitor traffic
+// Excluded non-public paths
 const BLOCKED_PREFIXES = ['/admin', '/api', '/_next'];
 const BLOCKED_EXTENSIONS = ['.ico', '.png', '.jpg', '.jpeg', '.gif', '.svg', '.css', '.js', '.woff', '.woff2', '.webp'];
 
@@ -24,7 +24,7 @@ const NO_CACHE_HEADERS = {
   'Expires': '0',
 };
 
-// GET — return actual total and today's visitor count directly from database
+// GET /api/visitors - return total and today's visitor count
 export async function GET() {
   try {
     const today = getTodayDate();
@@ -44,7 +44,7 @@ export async function GET() {
   }
 }
 
-// POST — log a public visitor event with detailed info & return actual stats
+// POST /api/visitors - log public visit and return stats
 export async function POST(request: NextRequest) {
   try {
     let body: any = {};
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     const today = getTodayDate();
     const sessionId = body.session_id;
 
-    // Check duplicate visit within the last 15 seconds (prevents rapid multi-click/burst spam)
+    // Deduplicate bursts within 15s
     const fifteenSecondsAgo = new Date(Date.now() - 15 * 1000).toISOString().replace('T', ' ').substring(0, 19);
     const existing = await sql`
       SELECT id FROM visitor_logs 
@@ -87,7 +87,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Increment daily counter (MySQL syntax)
+    // Increment daily counter
     try {
       await sql`
         INSERT INTO visitors (date, count) VALUES (${today}, 1)
@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
       || request.headers.get('x-real-ip')
       || '0.0.0.0';
 
-    // Mask IP for privacy
+    // Mask IPv4 last two octets
     const parts = ip.split('.');
     const maskedIp = parts.length === 4 ? `${parts[0]}.${parts[1]}.*.*` : ip;
 
@@ -118,7 +118,6 @@ export async function POST(request: NextRequest) {
       console.error('Error inserting visitor_logs:', e);
     }
 
-    // Return actual current stats from DB
     const [totalRow] = await sql`SELECT COALESCE(SUM(count), 0) AS total FROM visitors`;
     const [todayRow] = await sql`SELECT COALESCE(count, 0) AS count FROM visitors WHERE date = ${today}`;
 

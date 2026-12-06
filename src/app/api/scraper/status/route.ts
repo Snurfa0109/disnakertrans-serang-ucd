@@ -2,11 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSchedulerStatus } from '@/lib/scheduler';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/scraper/status
- * 
- * Check cron scheduler status and last run info.
- */
+// GET /api/scraper/status - scheduler status
 export async function GET() {
   try {
     const status = getSchedulerStatus();

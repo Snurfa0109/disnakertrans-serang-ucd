@@ -9,9 +9,7 @@ import { getSession, getClientIP } from '@/lib/auth';
 import { logAction } from '@/lib/services/audit.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 
-/**
- * GET /api/complaints/:id
- */
+// GET /api/complaints/:id
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -37,9 +35,7 @@ export async function GET(
   }
 }
 
-/**
- * PATCH /api/complaints/:id
- */
+// PATCH /api/complaints/:id
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -60,12 +56,11 @@ export async function PATCH(
     const body = await request.json();
     const { status, is_spam, internal_notes, assigned_to } = body;
 
-    // Handle spam toggle
     if (is_spam !== undefined) {
       await updateSpamStatus(complaintId, Boolean(is_spam));
     }
 
-    // Handle status update — support both new and legacy values
+    // Map legacy status values if provided
     if (status) {
       let resolvedStatus: string = status;
       if (status === 'pending') resolvedStatus = 'Diproses';
@@ -81,7 +76,6 @@ export async function PATCH(
       await updateComplaint(complaintId, { assigned_to });
     }
 
-    // Audit log
     try {
       const session = await getSession();
       if (session) {
@@ -112,9 +106,7 @@ export async function PATCH(
   }
 }
 
-/**
- * DELETE /api/complaints/:id
- */
+// DELETE /api/complaints/:id
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> }

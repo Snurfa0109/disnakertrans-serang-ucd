@@ -9,12 +9,7 @@ import { checkRateLimit, createRateLimitResponse } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * GET /api/pengaduan
- * 
- * Backward-compatible alias for /api/complaints.
- * Lists all complaints.
- */
+// GET /api/pengaduan - alias for /api/complaints
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
@@ -36,20 +31,15 @@ export async function GET(request: Request) {
         totalPages: Math.ceil(result.total / result.perPage),
       })
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(errorResponse('Failed to fetch complaints'), { status: 500 });
   }
 }
 
-/**
- * POST /api/pengaduan
- * 
- * Backward-compatible — submits complaint and sends email.
- * The existing frontend POSTs to /api/pengaduan, so this route stays active.
- */
+// POST /api/pengaduan - legacy alias for complaint submission
 export async function POST(request: Request) {
   try {
-    // Rate Limiting: max 5 complaints per 10 minutes per IP
+    // Rate limit: 5 per 10 mins per IP
     const rateLimitResult = checkRateLimit(request, {
       prefix: 'complaints_submit',
       limit: 5,
@@ -69,7 +59,6 @@ export async function POST(request: Request) {
 
     const complaintType = type && ['umum', 'hubungan_industrial'].includes(type) ? type : 'umum';
 
-    // Save via the service
     const { id, ticketNumber } = await createComplaint({
       name,
       email,
@@ -80,7 +69,7 @@ export async function POST(request: Request) {
       type: complaintType,
     });
 
-    // Send email notifications (non-blocking)
+    // Non-blocking email notification
     try {
       const emailUser = process.env.EMAIL_USER || 'disnakertrans@serangkab.go.id';
       const emailPass = process.env.EMAIL_PASS || '';
@@ -95,7 +84,7 @@ export async function POST(request: Request) {
 
         const timestamp = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
 
-        // Email to Disnakertrans
+        // Admin email
         await transporter.sendMail({
           from: `"Pengaduan Online Disnakertrans" <${emailUser}>`,
           to: process.env.ADMIN_EMAIL || 'disnakertrans@serangkab.go.id',
@@ -119,7 +108,7 @@ export async function POST(request: Request) {
           `,
         });
 
-        // Confirmation email to sender
+        // Complainant confirmation email
         await transporter.sendMail({
           from: `"Disnakertrans Kab. Serang" <${emailUser}>`,
           to: email,
@@ -152,7 +141,7 @@ export async function POST(request: Request) {
       { success: true, status: 'success', id, ticketNumber, data: { id, ticketNumber } },
       { status: 201 }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { success: false, status: 'error', message: 'Failed to submit feedback', error: 'Failed to submit feedback' },
       { status: 500 }

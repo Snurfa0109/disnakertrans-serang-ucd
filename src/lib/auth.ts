@@ -1,7 +1,4 @@
-/**
- * Auth helpers for server-side use (API routes).
- * Provides session validation and role-based access control.
- */
+// Server-side auth & RBAC helpers
 
 import { cookies } from 'next/headers';
 import sql from '@/lib/db';
@@ -22,7 +19,7 @@ export interface SessionData {
 }
 
 export const ROLE_PERMISSIONS: Record<AdminRole, string[]> = {
-  superadmin: ['*'], // full access
+  superadmin: ['*'],
   website: ['dashboard', 'news', 'faq', 'tutorials', 'content', 'media', 'chatbot', 'analytics'],
   sekretariat: ['dashboard', 'complaints_umum', 'content_public', 'media'],
   lattas: ['dashboard', 'news_lattas', 'faq_lattas', 'jadwal', 'data'],
@@ -30,10 +27,7 @@ export const ROLE_PERMISSIONS: Record<AdminRole, string[]> = {
   hijamsostek: ['dashboard', 'news_hijamsostek', 'faq_hijamsostek', 'complaints_hi', 'layanan_hi'],
 };
 
-/**
- * Get the current session from the cookie.
- * Returns null if session is invalid or expired.
- */
+// Get active session from cookie
 export async function getSession(): Promise<SessionData | null> {
   try {
     const cookieStore = await cookies();
@@ -52,7 +46,6 @@ export async function getSession(): Promise<SessionData | null> {
     const row = rows[0] as (AdminUser & { sessionId: number; expires_at: string }) | undefined;
     if (!row) return null;
 
-    // Check expiry
     if (new Date(row.expires_at) < new Date()) {
       await sql`DELETE FROM admin_sessions WHERE token = ${token}`;
       return null;
@@ -73,19 +66,14 @@ export async function getSession(): Promise<SessionData | null> {
   }
 }
 
-/**
- * Check if the session user has access to a given permission.
- * Super admins have full access to everything.
- */
+// Check role permission
 export function hasPermission(role: AdminRole, permission: string): boolean {
   const perms = ROLE_PERMISSIONS[role] || [];
   if (perms.includes('*')) return true;
   return perms.includes(permission);
 }
 
-/**
- * Get client IP from request headers.
- */
+// Extract client IP from headers
 export function getClientIP(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) return forwarded.split(',')[0].trim();

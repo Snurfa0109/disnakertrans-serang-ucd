@@ -3,10 +3,10 @@
 import { useEffect, useState, useCallback, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
-  Clock, CheckCircle2, Mail, ChevronDown, ChevronUp, Filter, User, Send,
-  MessageSquareReply, Loader2, Trash2, ShieldAlert, ShieldCheck, FileImage,
-  FileVideo, FileText, Paperclip, X, Download, Search, UserCheck, Pencil, AlertCircle, Check,
-  Building2, Sparkles, Share2, ExternalLink, Copy,
+  Clock, CheckCircle2, Mail, ChevronDown, ChevronUp, User, Send,
+  MessageSquareReply, Loader2, Trash2, ShieldAlert, ShieldCheck,
+  FileText, Paperclip, X, Download, Search, Pencil, AlertCircle, Check,
+  Building2, Sparkles, Copy,
 } from "lucide-react";
 
 type ComplaintStatus = "Baru" | "Diproses" | "Menunggu Tindak Lanjut" | "Selesai" | "Ditolak";
@@ -107,7 +107,7 @@ function AdminComplaintsInner() {
   const [toast, setToast] = useState<{ type: "success" | "error"; msg: string } | null>(null);
   const perPage = 10;
 
-  // Sync URL param → filter on navigation
+  // Sync URL param to status filter
   useEffect(() => {
     const s = searchParams.get("status") || "";
     setStatusFilter(s);
@@ -315,7 +315,7 @@ function AdminComplaintsInner() {
         </div>
       )}
 
-      {/* Filters Bar (Advanced UCD Filters) */}
+      {/* Filters */}
       <div className="bg-white rounded-xl border border-gray-200 p-4 space-y-3">
         <div className="flex flex-col lg:flex-row gap-3">
           <div className="relative flex-1">
@@ -457,7 +457,7 @@ function AdminComplaintsInner() {
                   {isExpanded && (
                     <div className="px-4 sm:px-6 pb-5 sm:pl-20">
                       <div className="bg-gray-50 rounded-xl p-4 sm:p-5 border border-gray-100 space-y-4">
-                        {/* Whistleblower Protection Notice */}
+                        {/* Confidential notice */}
                         {Boolean(item.is_confidential) && (
                           <div className="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-3 sm:p-4 flex items-start gap-3">
                             <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
@@ -472,7 +472,7 @@ function AdminComplaintsInner() {
                           </div>
                         )}
 
-                        {/* Disposisi Bidang Penanganan SOTK Disnakertrans */}
+                        {/* Bidang disposition */}
                         <div className="bg-white p-3.5 rounded-xl border border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
@@ -502,7 +502,7 @@ function AdminComplaintsInner() {
                           </div>
                         </div>
 
-                        {/* Data Kontak & Pelapor */}
+                        {/* Reporter info */}
                         <div className="bg-white p-3.5 rounded-xl border border-gray-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                           <div>
                             <span className="text-gray-400 block text-[10px] uppercase font-bold">Nama & Email</span>
@@ -555,7 +555,7 @@ function AdminComplaintsInner() {
                           <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed bg-white p-3.5 rounded-xl border border-gray-200">{item.message}</p>
                         </div>
 
-                        {/* Balasan Resmi yang sudah ada & tampil di tracking */}
+                        {/* Official reply */}
                         {item.admin_reply && (
                           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-2">
@@ -646,7 +646,7 @@ function AdminComplaintsInner() {
                               <span className="text-[10px] text-gray-400">Penerima: {item.email}</span>
                             </div>
 
-                            {/* Template Jawaban Cepat Birokrasi (UCD Efficiency & Heuristic #7) */}
+                            {/* Reply templates */}
                             <div className="bg-blue-50/70 p-3 rounded-xl border border-blue-100 space-y-2">
                               <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-bold text-[#1E3A8A] flex items-center gap-1.5">

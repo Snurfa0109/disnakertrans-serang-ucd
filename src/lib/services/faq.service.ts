@@ -1,6 +1,4 @@
-/**
- * FAQ Service — CRUD for frequently asked questions.
- */
+// FAQ CRUD service
 
 import sql from '@/lib/db';
 

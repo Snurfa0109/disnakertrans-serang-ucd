@@ -1,6 +1,6 @@
 import Link from "next/link";
 import sql from "@/lib/db";
-import { ArrowRight, Briefcase, Users, FileCheck, FileText, CalendarDays, MapPin } from "lucide-react";
+import { ArrowRight, Briefcase, Users, FileCheck, FileText, CalendarDays } from "lucide-react";
 import { getCategoryFallbackImage } from "@/lib/utils";
 import KecamatanMap from "@/components/KecamatanMap";
 import DokumenPublikSection from "@/components/DokumenPublikSection";
@@ -16,10 +16,6 @@ export const metadata = {
         description: "Pusat informasi publik, warta terkini, data statistik ketenagakerjaan, serta transparansi kegiatan Pemerintah Kabupaten Serang.",
     },
 };
-
-function GraduationCapIcon(props: any) {
-    return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></svg>
-}
 
 const FALLBACK_STATS = [
     { id: 1, key: 'umk_serang', label: 'UMK Kabupaten Serang 2026', value: 'Rp 5.178.521', description: 'Naik 6,6% dari tahun 2025', sort_order: 1 },
@@ -58,14 +54,14 @@ export default async function InformasiPublikPage() {
         console.error('[InformasiPublik] DB fetch error:', err);
     }
 
-    // Pastikan UMK dan UMP selalu tersedia di allStats
+    // Ensure UMK and UMP fallback entries exist
     FALLBACK_STATS.forEach(fb => {
         if (!allStats.some((s: any) => s.key === fb.key)) {
             allStats.push(fb);
         }
     });
 
-    // Fallback news dari data backup jika kosong di Vercel
+    // Fallback to local news backup if DB empty
     if (!allNews || allNews.length === 0) {
         allNews = (newsBackup as any[]).slice(0, 10);
     }
@@ -82,7 +78,7 @@ export default async function InformasiPublikPage() {
 
     return (
         <div className="min-h-screen pb-0 w-full flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120]">
-            {/* Hero Section - Ringkas & To The Point (UCD) */}
+            {/* Hero */}
             <section className="relative pt-[104px] pb-8 sm:pt-28 sm:pb-10 lg:pt-30 lg:pb-10 bg-[#0A192F] overflow-hidden text-white border-b border-white/10">
                 <div className="absolute inset-0 z-0 pointer-events-none">
                     <img
@@ -106,7 +102,7 @@ export default async function InformasiPublikPage() {
                             Akses berita terkini, data statistik UMK ketenagakerjaan daerah, agenda kegiatan dinas, serta arsip regulasi resmi dalam satu portal.
                         </p>
 
-                        {/* Quick Anchor Navigation (UCD Task Efficiency) */}
+                        {/* Quick anchor navigation */}
                         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[11px] sm:text-xs">
                             <a href="#warta-berita" className="bg-white/10 hover:bg-white/20 text-white/90 hover:text-white px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-md sm:rounded-lg border border-white/15 transition-all">
                                 Berita Terkini
@@ -125,7 +121,7 @@ export default async function InformasiPublikPage() {
                 </div>
             </section>
 
-            {/* Warta Ketenagakerjaan */}
+            {/* News section */}
             <section id="warta-berita" className="py-14 sm:py-16 bg-[#F8FAFC] dark:bg-[#0B1120] scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="flex flex-col sm:flex-row justify-between items-end mb-10 gap-4">
@@ -205,10 +201,10 @@ export default async function InformasiPublikPage() {
                 </div>
             </section>
 
-            {/* Dokumen & Regulasi Publik Section */}
+            {/* Public documents */}
             {allDocs.length > 0 && <DokumenPublikSection documents={allDocs} />}
 
-            {/* Info Cepat Ketenagakerjaan + Jadwal Pelatihan */}
+            {/* Labor statistics */}
             <section id="statistik-daerah" className="py-14 sm:py-16 bg-[#0A192F] scroll-mt-20">
                 <div className="container mx-auto px-4 xl:px-12">
                     <div className="mb-10">
@@ -217,7 +213,7 @@ export default async function InformasiPublikPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                        {/* UMK Card */}
+                        {/* UMK card */}
                         {(() => {
                             const umk = allStats.find((s: any) => s.key === 'umk_serang');
                             return umk ? (
@@ -237,7 +233,7 @@ export default async function InformasiPublikPage() {
                             ) : null;
                         })()}
 
-                        {/* UMP Card */}
+                        {/* UMP card */}
                         {(() => {
                             const ump = allStats.find((s: any) => s.key === 'ump_banten');
                             return ump ? (
@@ -257,7 +253,7 @@ export default async function InformasiPublikPage() {
                             ) : null;
                         })()}
 
-                        {/* Trend Chart */}
+                        {/* UMK trend chart */}
                         <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col">
                             <p className="text-[10px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-2">Tren UMK Kabupaten Serang</p>
                             <div className="flex-1 flex items-center">
@@ -294,7 +290,7 @@ export default async function InformasiPublikPage() {
                             </div>
                         </div>
 
-                        {/* Side Stats */}
+                        {/* Side stats */}
                         <div className="flex flex-col gap-3">
                             {allStats.filter((s: any) => !['umk_serang', 'ump_banten'].includes(s.key)).map((s: any) => (
                                 <div key={s.id} className="bg-white dark:bg-[#1E293B] rounded-xl p-3.5 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center gap-3 flex-1">
@@ -328,7 +324,7 @@ export default async function InformasiPublikPage() {
                 </div>
             </section>
 
-            {/* Peta Kecamatan Interaktif */}
+            {/* Interactive kecamatan map */}
             <section id="peta-kecamatan" className="py-16 md:py-20 bg-slate-50/60 dark:bg-[#111827] border-t border-gray-100 dark:border-gray-800">
                 <div className="container mx-auto px-4 xl:px-12">
                     <KecamatanMap />

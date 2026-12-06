@@ -147,7 +147,6 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
                     <article className="flex-1 min-w-0">
 
-                        {/* Description / Lead */}
                         {news.description && (
                             <div className="bg-[#F1F5F9] dark:bg-[#1E293B] rounded-xl p-5 mb-6 border-l-4 border-[#FBBF24]">
                                 <p className="text-gray-700 dark:text-gray-300 text-sm italic leading-relaxed">
@@ -156,7 +155,7 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
                             </div>
                         )}
 
-                        {/* Body text with drop-cap on first paragraph */}
+                        {/* Body paragraphs */}
                         <div className="space-y-4">
                             {paragraphs.map((para: string, idx: number) => (
                                 <p
@@ -168,7 +167,6 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
                             ))}
                         </div>
 
-                        {/* External link */}
                         {news.link_url && (
                             <div className="mt-8 p-5 bg-[#EFF6FF] dark:bg-[#1E3A8A]/20 rounded-xl border border-[#BFDBFE] dark:border-[#1E3A8A]/40">
                                 <p className="text-xs font-bold text-[#1E3A8A] mb-2 uppercase tracking-wider">Tautan Terkait</p>
@@ -260,7 +258,6 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
                             </a>
                         </div>
 
-                        {/* Tags */}
                         <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-6 border border-gray-100 dark:border-gray-700">
                             <p className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-4 flex items-center gap-2">
                                 <Tag className="w-3 h-3" /> Tags Populer
@@ -275,7 +272,7 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
                             </div>
                         </div>
 
-                        {/* Recent news in sidebar */}
+                        {/* Sidebar recent news */}
                         {related.length > 0 && (
                             <div className="bg-white dark:bg-[#1E293B] rounded-2xl p-6 border border-gray-100 dark:border-gray-700">
                                 <p className="text-[10px] font-bold tracking-widest uppercase text-gray-400 mb-4">Berita Terkini</p>
@@ -304,7 +301,7 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
                 </div>
             </div>
 
-            {/* ── Related News (full-width) ── */}
+            {/* Related news */}
             {related.length > 0 && (
                 <section className="bg-white dark:bg-[#111827] border-t border-gray-100 dark:border-gray-800 py-14">
                     <div className="container mx-auto px-4 xl:px-12">

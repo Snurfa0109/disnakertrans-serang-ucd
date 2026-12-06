@@ -1,17 +1,15 @@
 import Link from 'next/link';
-import { Home, ArrowLeft, Search, FileQuestion } from 'lucide-react';
+import { Home, ArrowLeft, FileQuestion } from 'lucide-react';
 
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center px-4 pt-16">
-      {/* Floating blobs */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <div className="absolute top-20 right-10 w-96 h-96 bg-[#FBBF24]/10 rounded-full blur-[120px]" />
         <div className="absolute bottom-20 left-10 w-72 h-72 bg-[#1E3A8A]/10 rounded-full blur-[100px]" />
       </div>
 
       <div className="relative z-10 text-center max-w-lg w-full">
-        {/* 404 big number */}
         <div className="relative mb-6 select-none">
           <p className="text-[160px] md:text-[200px] font-extrabold text-gray-100 leading-none tracking-tighter">
             404
@@ -23,7 +21,6 @@ export default function NotFound() {
           </div>
         </div>
 
-        {/* Message */}
         <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-3">
           Halaman Tidak Ditemukan
         </h1>
@@ -32,7 +29,6 @@ export default function NotFound() {
           Pastikan URL yang Anda masukkan sudah benar.
         </p>
 
-        {/* Search suggestion */}
         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 mb-6 text-left">
           <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Mungkin Anda mencari?</p>
           <div className="space-y-2">
@@ -54,7 +50,6 @@ export default function NotFound() {
           </div>
         </div>
 
-        {/* Back to home */}
         <Link href="/"
           className="inline-flex items-center gap-2 bg-[#0A192F] hover:bg-black text-white font-bold px-7 py-3.5 rounded-xl transition-colors text-sm">
           <Home className="w-4 h-4" />
@@ -62,7 +57,6 @@ export default function NotFound() {
         </Link>
       </div>
 
-      {/* Footer note */}
       <p className="relative z-10 text-center text-xs text-gray-400 mt-10">
         Butuh bantuan? Hubungi kami di{' '}
         <a href="mailto:disnakertrans@serangkab.go.id" className="text-[#1E3A8A] hover:underline">

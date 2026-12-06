@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, FileText, Calendar, Tag, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, FileText, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { getCategoryFallbackImage } from '@/lib/utils';
 
 const PER_PAGE = 9;
@@ -52,7 +52,7 @@ export default function BeritaPage() {
     const featured = page === 1 ? news[0] : null;
     const gridNews = page === 1 ? news.slice(1) : news;
 
-    // Generate page numbers with ellipsis logic
+    // Pagination page list with ellipsis
     const getPageNumbers = (): (number | "...")[] => {
         const pages: (number | "...")[] = [];
         if (totalPages <= 7) {
@@ -71,7 +71,6 @@ export default function BeritaPage() {
 
     return (
         <div className="min-h-screen pb-0 bg-[#F8FAFC] dark:bg-[#0B1120]">
-            {/* Hero Section */}
             <section className="bg-[#0A192F] pt-[104px] pb-8 sm:pt-28 sm:pb-10 lg:pt-30 lg:pb-12 text-white relative overflow-hidden border-b border-white/10">
                 <div className="absolute inset-0 opacity-10">
                     <div className="absolute top-20 right-20 w-80 h-80 bg-[#FBBF24] rounded-full blur-[140px]" />
@@ -105,7 +104,7 @@ export default function BeritaPage() {
                     </div>
                 ) : (
                     <>
-                        {/* Featured Article (page 1 only) */}
+                        {/* Featured article (page 1) */}
                         {featured && (
                             <Link href={`/berita/${featured.id}`} className="block mb-12 lg:mb-16 group">
                                 <div className="bg-white dark:bg-[#1E293B] rounded-2xl overflow-hidden shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-lg transition-all">
@@ -146,7 +145,7 @@ export default function BeritaPage() {
                             </Link>
                         )}
 
-                        {/* News Grid */}
+                        {/* News grid */}
                         {gridNews.length > 0 && (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                                 {gridNews.map((item: NewsItem) => (
@@ -193,7 +192,6 @@ export default function BeritaPage() {
                         {/* Pagination */}
                         {totalPages > 1 && (
                             <div className="flex items-center justify-center mt-16 gap-2">
-                                {/* Previous Button */}
                                 <button
                                     onClick={() => setPage(Math.max(1, page - 1))}
                                     disabled={page === 1}
@@ -202,7 +200,6 @@ export default function BeritaPage() {
                                     <ChevronLeft className="w-4 h-4" />
                                 </button>
 
-                                {/* Page Numbers */}
                                 {getPageNumbers().map((p, idx) =>
                                     p === "..." ? (
                                         <span key={`dots-${idx}`} className="w-10 h-10 flex items-center justify-center text-gray-400 text-sm">
@@ -223,7 +220,6 @@ export default function BeritaPage() {
                                     )
                                 )}
 
-                                {/* Next Button */}
                                 <button
                                     onClick={() => setPage(Math.min(totalPages, page + 1))}
                                     disabled={page === totalPages}
@@ -234,7 +230,6 @@ export default function BeritaPage() {
                             </div>
                         )}
 
-                        {/* Page info */}
                         {totalPages > 1 && (
                             <p className="text-center text-xs text-gray-400 mt-4">
                                 Halaman {page} dari {totalPages} • Total {total} berita

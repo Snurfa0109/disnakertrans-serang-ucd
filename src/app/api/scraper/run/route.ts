@@ -1,17 +1,9 @@
 import { NextResponse } from 'next/server';
 import { scrapeNews, scrapeLowongan, scrapeTrainings, scrapeEvents } from '@/lib/scraper';
 import { successResponse, errorResponse } from '@/lib/utils';
-import sql from '@/lib/db';
 import { getSession } from '@/lib/auth';
 
-/**
- * POST /api/scraper/run
- *
- * Manually trigger news, lowongan, trainings & events scraping run (admin only).
- * Query params:
- *   pages (default: 3, max: 18)
- *   reset=true  → deletes all scraped articles before re-scraping
- */
+// POST /api/scraper/run - trigger manual scraping (admin)
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) {
@@ -21,7 +13,6 @@ export async function POST(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const maxPages = Math.min(18, Math.max(1, parseInt(searchParams.get('pages') || '3', 10)));
-    // Safe scraping: tidak menghapus data berita yang sudah ada
     console.log(`[Scraper API] Manual scrape triggered, max pages: ${maxPages}`);
 
     const [newsResult, lowonganResult, trainingsResult, eventsResult] = await Promise.all([
@@ -51,11 +42,7 @@ export async function POST(request: Request) {
   }
 }
 
-/**
- * GET /api/scraper/run
- *
- * Check scraper status / health.
- */
+// GET /api/scraper/run - health check
 export async function GET() {
   return NextResponse.json(
     successResponse({

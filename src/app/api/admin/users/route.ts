@@ -5,7 +5,7 @@ import { logAction } from '@/lib/services/audit.service';
 import { successResponse, errorResponse } from '@/lib/utils';
 import type { AdminRole } from '@/lib/auth';
 
-/** GET /api/admin/users — list all admin users (Super Admin only) */
+// List admin users (superadmin)
 export async function GET(request: Request) {
   const session = await getSession();
   if (!session || session.user.role !== 'superadmin') {
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   }));
 }
 
-/** POST /api/admin/users — create new admin user (Super Admin only) */
+// Create admin user (superadmin)
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session || session.user.role !== 'superadmin') {

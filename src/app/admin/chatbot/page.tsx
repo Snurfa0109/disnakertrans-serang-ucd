@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bot, MessageSquare, AlertTriangle, TrendingUp, RefreshCw, ChevronDown, ChevronUp, Calendar } from "lucide-react";
+import { Bot, MessageSquare, AlertTriangle, TrendingUp, RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 
 interface ChatbotOverview {
   totalSessions: number; totalMessages: number; totalFallbacks: number;

@@ -3,20 +3,17 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-// Paths that should NEVER be tracked
 const EXCLUDED_PREFIXES = ["/admin", "/api", "/_next"];
 const EXCLUDED_EXTENSIONS = [".ico", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".css", ".js", ".woff", ".woff2", ".webp"];
 
 function isTrackablePath(path: string): boolean {
-    // Exclude admin, API, and system routes
     if (EXCLUDED_PREFIXES.some(p => path.startsWith(p))) return false;
-    // Exclude static assets
     if (EXCLUDED_EXTENSIONS.some(ext => path.endsWith(ext))) return false;
     return true;
 }
 
 function getSessionId(): string {
-    // Session ID — unique per browser tab session (cleared when tab closes)
+    // Per-tab session ID
     let sid = sessionStorage.getItem("sid");
     if (!sid) {
         sid = "s_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
@@ -26,7 +23,7 @@ function getSessionId(): string {
 }
 
 function getVisitorId(): string {
-    // Persistent visitor ID across sessions (for unique visitor tracking)
+    // Persistent visitor ID
     let vid = localStorage.getItem("vid");
     if (!vid) {
         vid = "v_" + Math.random().toString(36).substring(2) + Date.now().toString(36);
@@ -80,10 +77,9 @@ export default function VisitorTracker() {
     const trackedPages = useRef<Set<string>>(new Set());
 
     useEffect(() => {
-        // Only track public frontend pages
         if (!isTrackablePath(pathname)) return;
 
-        // Prevent duplicate tracking for same page in same session (refresh/reload)
+        // Deduplicate page visits within 15s
         const dedupKey = `${getSessionId()}_${pathname}`;
         if (trackedPages.current.has(dedupKey)) return;
         trackedPages.current.add(dedupKey);
@@ -115,12 +111,9 @@ export default function VisitorTracker() {
                         }
                     })
                     .catch(() => {});
-            } catch {
-                // Silent fail
-            }
+            } catch {}
         }, 400);
 
-        // Allow re-tracking same page after 15 seconds
         const expireTimer = setTimeout(() => {
             trackedPages.current.delete(dedupKey);
         }, 15000);
