@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Volume2, Eye, ZoomIn, RotateCcw,
@@ -8,6 +8,24 @@ import {
 } from "lucide-react";
 
 type FontScale = "normal" | "large" | "extra-large";
+
+const FONT_SCALE_SIZE: Record<FontScale, string> = {
+  normal: "16px",
+  large: "18.5px",
+  "extra-large": "21px",
+};
+
+function syncFontScaleDom(scale: FontScale) {
+  if (typeof document !== "undefined") {
+    document.documentElement.style.fontSize = FONT_SCALE_SIZE[scale];
+  }
+}
+
+function syncHighContrastDom(enabled: boolean) {
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.toggle("high-contrast", enabled);
+  }
+}
 
 export default function AccessibilityToolbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,27 +36,51 @@ export default function AccessibilityToolbar() {
   const [speechRate, setSpeechRate] = useState<number>(1.0);
   const [supportedSpeech, setSupportedSpeech] = useState(true);
   const [statusNotice, setStatusNotice] = useState<string>("");
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showNotice = useCallback((msg: string) => {
+    setStatusNotice(msg);
+    if (noticeTimerRef.current) {
+      clearTimeout(noticeTimerRef.current);
+    }
+    noticeTimerRef.current = setTimeout(() => {
+      setStatusNotice("");
+      noticeTimerRef.current = null;
+    }, 3500);
+  }, []);
 
   // Init speech support and saved preferences
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    if (!("speechSynthesis" in window)) {
-      setSupportedSpeech(false);
-    }
+    const speechSupported = "speechSynthesis" in window;
+    let savedScale: FontScale | null = null;
+    let savedContrast = false;
 
     try {
-      const savedScale = localStorage.getItem("disnaker_font_scale") as FontScale;
-      if (savedScale && ["normal", "large", "extra-large"].includes(savedScale)) {
-        applyFontScale(savedScale);
+      const rawScale = localStorage.getItem("disnaker_font_scale") as FontScale | null;
+      if (rawScale && ["normal", "large", "extra-large"].includes(rawScale)) {
+        savedScale = rawScale;
+        syncFontScaleDom(rawScale);
       }
 
-      const savedContrast = localStorage.getItem("disnaker_high_contrast") === "true";
+      savedContrast = localStorage.getItem("disnaker_high_contrast") === "true";
       if (savedContrast) {
-        setHighContrast(true);
-        document.documentElement.classList.add("high-contrast");
+        syncHighContrastDom(true);
       }
     } catch {}
+
+    const initTimer = setTimeout(() => {
+      if (!speechSupported) {
+        setSupportedSpeech(false);
+      }
+      if (savedScale) {
+        setFontScale(savedScale);
+      }
+      if (savedContrast) {
+        setHighContrast(true);
+      }
+    }, 0);
 
     // Listen to navbar accessibility trigger events
     const handleToggle = () => setIsOpen((prev) => !prev);
@@ -47,6 +89,10 @@ export default function AccessibilityToolbar() {
     window.addEventListener("open-accessibility-modal", handleOpen);
 
     return () => {
+      clearTimeout(initTimer);
+      if (noticeTimerRef.current) {
+        clearTimeout(noticeTimerRef.current);
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -55,24 +101,24 @@ export default function AccessibilityToolbar() {
     };
   }, []);
 
-  const showNotice = (msg: string) => {
-    setStatusNotice(msg);
-    setTimeout(() => setStatusNotice(""), 3500);
-  };
+  // Close modal with Escape key
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
 
   const applyFontScale = (scale: FontScale) => {
     setFontScale(scale);
     try {
       localStorage.setItem("disnaker_font_scale", scale);
     } catch {}
-
-    if (scale === "normal") {
-      document.documentElement.style.fontSize = "16px";
-    } else if (scale === "large") {
-      document.documentElement.style.fontSize = "18.5px";
-    } else if (scale === "extra-large") {
-      document.documentElement.style.fontSize = "21px";
-    }
+    syncFontScaleDom(scale);
   };
 
   const toggleHighContrast = () => {
@@ -81,20 +127,22 @@ export default function AccessibilityToolbar() {
     try {
       localStorage.setItem("disnaker_high_contrast", String(next));
     } catch {}
+    syncHighContrastDom(next);
+    showNotice(next ? "Mode Kontras Tinggi Diaktifkan" : "Mode Kontras Standar");
+  };
 
-    if (next) {
-      document.documentElement.classList.add("high-contrast");
-      showNotice("Mode Kontras Tinggi Diaktifkan");
-    } else {
-      document.documentElement.classList.remove("high-contrast");
-      showNotice("Mode Kontras Standar");
+  const stopSpeaking = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      setIsPaused(false);
     }
   };
 
   const resetSettings = () => {
     applyFontScale("normal");
     setHighContrast(false);
-    document.documentElement.classList.remove("high-contrast");
+    syncHighContrastDom(false);
     stopSpeaking();
     try {
       localStorage.removeItem("disnaker_font_scale");
@@ -117,10 +165,10 @@ export default function AccessibilityToolbar() {
     return headings.join(". ");
   };
 
-  const speakText = () => {
+  const speakText = (rateOverride?: number) => {
     if (!supportedSpeech || typeof window === "undefined") return;
 
-    if (isPaused) {
+    if (isPaused && rateOverride === undefined) {
       window.speechSynthesis.resume();
       setIsPaused(false);
       setIsSpeaking(true);
@@ -137,7 +185,7 @@ export default function AccessibilityToolbar() {
 
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.lang = "id-ID";
-    utterance.rate = speechRate;
+    utterance.rate = rateOverride ?? speechRate;
 
     const voices = window.speechSynthesis.getVoices();
     const indonesianVoice = voices.find(
@@ -174,14 +222,6 @@ export default function AccessibilityToolbar() {
     }
   };
 
-  const stopSpeaking = () => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      setIsPaused(false);
-    }
-  };
-
   return (
     <>
       {/* Floating accessibility button */}
@@ -198,12 +238,13 @@ export default function AccessibilityToolbar() {
         }}
         title="Alat Aksesibilitas Web (Ukuran Huruf, Kontras, Pembaca Suara)"
         aria-label="Buka Alat Aksesibilitas Web"
+        aria-expanded={isOpen}
       >
         <span className="text-lg sm:text-xl leading-none select-none group-hover:scale-110 transition-transform">
           ♿
         </span>
 
-        <span className="absolute right-full mr-2.5 px-2.5 py-1 bg-[#0A192F] text-white text-[11px] font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md border border-white/10 hidden sm:inline-block">
+        <span className="hc-tooltip absolute right-full mr-2.5 px-2.5 py-1 bg-[#0A192F] text-white text-[11px] font-semibold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap shadow-md border border-white/10 hidden sm:inline-block">
           Aksesibilitas
         </span>
       </motion.button>
@@ -218,6 +259,9 @@ export default function AccessibilityToolbar() {
             }}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="accessibility-modal-title"
               initial={{ opacity: 0, y: 20, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -231,11 +275,12 @@ export default function AccessibilityToolbar() {
                     ♿
                   </div>
                   <div>
-                    <h3 className="font-extrabold text-sm sm:text-base leading-tight">Aksesibilitas Web</h3>
+                    <h3 id="accessibility-modal-title" className="font-extrabold text-sm sm:text-base leading-tight">Aksesibilitas Web</h3>
                     <p className="text-[10px] text-blue-200">Sesuaikan tampilan & kenyamanan membaca Anda</p>
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
                   className="p-1 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition-colors"
                   aria-label="Tutup"
@@ -245,7 +290,11 @@ export default function AccessibilityToolbar() {
               </div>
 
               {statusNotice && (
-                <div className="px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 text-[11px] font-semibold text-amber-800 dark:text-amber-300 text-center animate-fade-in">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="px-4 py-2 bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800 text-[11px] font-semibold text-amber-800 dark:text-amber-300 text-center animate-fade-in"
+                >
                   {statusNotice}
                 </div>
               )}
@@ -265,6 +314,7 @@ export default function AccessibilityToolbar() {
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
+                      aria-pressed={fontScale === "normal"}
                       onClick={() => applyFontScale("normal")}
                       className={`py-2 px-3 rounded-xl border text-center font-bold transition-all ${
                         fontScale === "normal"
@@ -276,6 +326,7 @@ export default function AccessibilityToolbar() {
                     </button>
                     <button
                       type="button"
+                      aria-pressed={fontScale === "large"}
                       onClick={() => applyFontScale("large")}
                       className={`py-2 px-3 rounded-xl border text-center font-extrabold transition-all text-sm ${
                         fontScale === "large"
@@ -287,6 +338,7 @@ export default function AccessibilityToolbar() {
                     </button>
                     <button
                       type="button"
+                      aria-pressed={fontScale === "extra-large"}
                       onClick={() => applyFontScale("extra-large")}
                       className={`py-2 px-3 rounded-xl border text-center font-black transition-all text-base ${
                         fontScale === "extra-large"
@@ -307,6 +359,7 @@ export default function AccessibilityToolbar() {
                   </span>
                   <button
                     type="button"
+                    aria-pressed={highContrast}
                     onClick={toggleHighContrast}
                     className={`w-full py-2.5 px-3 rounded-xl border text-center font-bold transition-all flex items-center justify-between ${
                       highContrast
@@ -348,7 +401,7 @@ export default function AccessibilityToolbar() {
                       {!isSpeaking ? (
                         <button
                           type="button"
-                          onClick={speakText}
+                          onClick={() => speakText()}
                           className="flex-1 py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs"
                         >
                           <Play className="w-3 h-3 fill-current" />
@@ -385,11 +438,12 @@ export default function AccessibilityToolbar() {
                           <button
                             key={rate}
                             type="button"
+                            aria-pressed={speechRate === rate}
                             onClick={() => {
                               setSpeechRate(rate);
                               if (isSpeaking) {
                                 stopSpeaking();
-                                setTimeout(speakText, 100);
+                                setTimeout(() => speakText(rate), 100);
                               }
                             }}
                             className={`px-2 py-0.5 rounded ${

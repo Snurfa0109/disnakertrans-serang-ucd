@@ -33,16 +33,241 @@
     color: var(--foreground);
     @apply antialiased transition-colors duration-300;
   }
+}
 
-  /* High contrast accessibility mode */
-  html.high-contrast,
-  html.high-contrast body {
+/* High contrast accessibility mode (screen only, never overrides admin .force-light) */
+@media screen {
+  html.high-contrast:not(:has(.force-light)),
+  html.high-contrast:not(:has(.force-light)) body {
     background-color: #000000 !important;
     color: #FFFFFF !important;
   }
-  html.high-contrast a,
-  html.high-contrast button {
-    outline-color: #FFDE00 !important;
+
+  /* Surfaces & containers */
+  html.high-contrast:not(:has(.force-light)) :is(
+    main,
+    section,
+    article,
+    aside,
+    header,
+    footer,
+    nav,
+    form,
+    fieldset,
+    dialog,
+    details,
+    summary,
+    table,
+    thead,
+    tbody,
+    tfoot,
+    tr,
+    th,
+    td,
+    ul,
+    ol,
+    li,
+    dl,
+    dt,
+    dd,
+    div
+  ):not(.leaflet-container):not(.leaflet-container *):not(.inset-0) {
+    background-color: #000000 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Full-bleed overlays, scrims & modal backdrops */
+  html.high-contrast:not(:has(.force-light)) div.fixed.inset-0:not(.leaflet-container):not(.leaflet-container *) {
+    background-color: rgba(0, 0, 0, 0.85) !important;
+    background-image: none !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) div.absolute.inset-0:empty:not(.leaflet-container):not(.leaflet-container *) {
+    background-color: rgba(0, 0, 0, 0.72) !important;
+    background-image: none !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) div.absolute.inset-0:not(:empty):not(.leaflet-container):not(.leaflet-container *) {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  /* Hide decorative ambient blur blobs */
+  html.high-contrast:not(:has(.force-light)) [class*="blur-["] {
+    display: none !important;
+  }
+
+  /* Text elements & standalone icons */
+  html.high-contrast:not(:has(.force-light)) :is(
+    h1, h2, h3, h4, h5, h6, p, span, strong, em, b, i, small, label, blockquote, figcaption, time, svg
+  ):not(.leaflet-container):not(.leaflet-container *) {
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Gradient clip text fallback */
+  html.high-contrast:not(:has(.force-light)) :is(.text-transparent, .bg-clip-text):not(.leaflet-container *) {
+    color: #FFDE00 !important;
+    -webkit-text-fill-color: #FFDE00 !important;
+    background-clip: border-box !important;
+    -webkit-background-clip: border-box !important;
+  }
+
+  /* Borders, cards, dividers, dialogs */
+  html.high-contrast:not(:has(.force-light)) :is([class*="border"], hr, table, th, td):not(.leaflet-container):not(.leaflet-container *) {
+    border-color: #FFFFFF !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) [class*="shadow"]:not(.leaflet-container):not(.leaflet-container *) {
+    box-shadow: none !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) [role="dialog"] {
+    border: 2px solid #FFDE00 !important;
+    box-shadow: 0 0 0 2px #FFFFFF !important;
+  }
+
+  /* Links */
+  html.high-contrast:not(:has(.force-light)) a:not(.leaflet-container *) {
+    color: #FFDE00 !important;
+    background-image: none !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) a:not(.leaflet-container *):is(
+    [class*="bg-[#"],
+    [class*="bg-blue-"],
+    [class*="bg-emerald-"],
+    [class*="bg-amber-"],
+    [class*="bg-yellow-"],
+    [class*="bg-gradient"]
+  ) {
+    border: 2px solid #FFDE00 !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) a:not(.leaflet-container *) :is(h1, h2, h3, h4, h5, h6, span, strong, svg) {
+    color: inherit !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) header nav a > div {
+    background-color: #FFDE00 !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) :is(p, li, td, dd) a:not(.leaflet-container *) {
+    text-decoration: underline !important;
+    text-underline-offset: 3px !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) a:not(.leaflet-container *):is(:hover, :focus-visible) {
+    color: #00FFFF !important;
+    outline: 3px solid #FFDE00 !important;
+    outline-offset: 2px !important;
+  }
+
+  /* Buttons & interactive controls */
+  html.high-contrast:not(:has(.force-light)) :is(
+    button,
+    [role="button"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"]
+  ):not(.leaflet-container):not(.leaflet-container *) {
+    background-color: #000000 !important;
+    background-image: none !important;
+    color: #FFDE00 !important;
+    border: 2px solid #FFDE00 !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) :is(
+    button,
+    [role="button"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"]
+  ):not(.leaflet-container):not(.leaflet-container *) :is(span, p, strong, small, svg) {
+    color: inherit !important;
+    background-color: transparent !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) button .hc-tooltip {
+    background-color: #000000 !important;
+    color: #FFDE00 !important;
+    border: 1px solid #FFDE00 !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) :is(
+    button,
+    [role="button"],
+    input[type="submit"],
+    input[type="button"],
+    input[type="reset"]
+  ):not(.leaflet-container):not(.leaflet-container *):is(:hover, :focus-visible, [aria-pressed="true"], [aria-expanded="true"]) {
+    background-color: #FFDE00 !important;
+    color: #000000 !important;
+    border-color: #FFFFFF !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) :is(button, input):disabled {
+    background-color: #111111 !important;
+    color: #D1D5DB !important;
+    border-color: #9CA3AF !important;
+  }
+
+  /* Form inputs */
+  html.high-contrast:not(:has(.force-light)) :is(
+    input:not([type="submit"]):not([type="button"]):not([type="reset"]),
+    textarea,
+    select
+  ):not(.leaflet-container *) {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+    border: 2px solid #FFFFFF !important;
+    caret-color: #FFDE00 !important;
+    accent-color: #FFDE00 !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) :is(input, textarea)::placeholder {
+    color: #FDE047 !important;
+    opacity: 0.9 !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) select option {
+    background-color: #000000 !important;
+    color: #FFFFFF !important;
+  }
+
+  /* Code & keyboard hints */
+  html.high-contrast:not(:has(.force-light)) :is(kbd, code, pre) {
+    background-color: #111111 !important;
+    color: #FFDE00 !important;
+    border: 1px solid #FFFFFF !important;
+  }
+
+  /* Media & SVGs */
+  html.high-contrast:not(:has(.force-light)) :is(svg, svg *):not(.leaflet-container *) {
+    background-color: transparent !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) img:not(.leaflet-container *) {
+    background-color: transparent !important;
+    filter: contrast(115%) !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) video {
+    opacity: 0.25 !important;
+    filter: grayscale(100%) contrast(130%) !important;
+  }
+
+  /* Universal focus indicator */
+  html.high-contrast:not(:has(.force-light)) *:focus-visible {
+    outline: 3px solid #FFDE00 !important;
+    outline-offset: 2px !important;
+  }
+
+  html.high-contrast:not(:has(.force-light)) ::selection {
+    background-color: #FFDE00 !important;
+    color: #000000 !important;
   }
 }
 
